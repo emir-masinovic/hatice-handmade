@@ -1,10 +1,12 @@
 {
-  "name": "Hatice",
-  "subtitle": "Handmade",
-  "url": "",
+  "name": "Loomora",
+  "subtitle": "Craftt",
+  "logoVariant": "heirloom",
+  "_availableLogoVariants": ["heirloom", "selvedge", "lattice"],
+  "url": "https://hatice-handmade.pages.dev/",
   "email": "",
-  "instagram": "",
-  "instagramLabel": "Instagram",
+  "instagram": "loomora_craftt",
+  "instagramLabel": "@loomora_craftt",
   "navigation": {
     "home": "Home",
     "collections": "Collections",
@@ -12,5 +14,8 @@
     "contact": "Contact"
   },
   "skip": "Skip to content",
-  "previewNote": "Preview only. Images are AI-generated. Garment names, fabrics and designs are illustrative."
+  "noindex": true,
+  "showFooter": true,
+  "copyrightYear": 2026,
+  "previewNote": ""
 }

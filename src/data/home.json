@@ -1,18 +1,23 @@
 {
-  "title": "Handwoven and hand-sewn garments",
-  "description": "Discover Hatice’s independent textile atelier through a lookbook of garments, hand weaving and stitching.",
-  "eyebrow": "Independent textile atelier",
-  "headline": "Made slowly,",
-  "emphasis": "by hand.",
+  "title": "Handcrafted bags and garments",
+  "description": "Discover Loomora Craftt, Hatice’s collection of handcrafted bags and garments. See each piece from different angles and explore the details up close.",
+  "eyebrow": "Made by hand",
+  "headline": "Bags &",
+  "emphasis": "Clothing",
+  "carousel": [
+    "tan-openwork-bag-front.jpeg",
+    "square-motif-sleeveless-top-angled.jpeg",
+    "cream-floral-openwork-bag-angled.jpeg"
+  ],
   "pause": "Pause slideshow",
   "resume": "Resume slideshow",
-  "gallery": "Garment photographs",
+  "unavailable": "Photograph unavailable",
+  "gallery": "Featured photographs",
   "selection": "Selected pieces",
   "viewAll": "View all collections",
   "introduction": {
-    "label": "The atelier",
-    "heading": "Behind the stitches",
-    "text": "Hatice weaves and sews garments by hand. Look closely at a cuff or follow the line of a seam and you’ll find the small variations that come with working one stitch at a time.",
-    "link": "About Hatice"
+    "heading": "About",
+    "text": "After a busy day at work, Hatice finds a moment of calm in making things by hand. Her love for textile crafts began in childhood, alongside her mother, and has stayed with her ever since. Loomora Craftt is an expression of that quiet joy — creating something beautiful, one stitch at a time.",
+    "link": "Meet the maker"
   }
 }

@@ -1,6 +1,6 @@
-# Hatice Handmade
+# Loomora Craftt
 
-A static Astro lookbook. The sample photographs are AI-generated and the garment descriptions are illustrative.
+A static Astro lookbook of Hatice’s handcrafted bags and garments. Piece names are provisional.
 
 ## Run locally
 
@@ -22,24 +22,14 @@ Open the local address printed by Astro, normally [localhost:4321](http://localh
 
 Edit [src/data](src/data) with double quotes and no trailing commas. Keep field names unchanged.
 
-- **site.json** holds the brand, navigation labels and shared settings. Enter the public email in `email`, the Instagram username without @ in `instagram`, and the full public origin in `url`. Empty contacts show pending labels. The site uses `CF_PAGES_URL` when the origin is blank and available from Pages. Restart Astro after changing the origin.
-- **home.json**, **about.json** and **contact.json** contain page copy. The About photograph also appears on Home. The Contact photograph also appears on About.
-- **collections.json** contains lookbook copy and the ordered `pieces` list. Duplicate a whole piece, separate entries with commas and give the new piece a unique `id` using lowercase letters, digits and hyphens. Edit its name, material, detail and both photos. Keep at least one piece. Set `featured` to `true` for the Home gallery and selection. With none featured, only the first cover appears on Home.
+- **site.json** controls navigation, contact details, the canonical `url` and the footer. Restart Astro after changing the URL. Set `showFooter` to show or hide the copyright and optional `previewNote`.
+- Choose `heirloom` (current), `selvedge` or `lattice` with `logoVariant`. Only the selected SVG from [src/assets/logos](src/assets/logos) appears in the HTML. Its lettering is part of the artwork.
+- Enter `instagram` without @. The navbar uses `site.json` → `instagramLabel`. The Contact page uses its own labels in **contact.json**. Leave `email` empty to display the non-clickable placeholder.
+- **collections.json** lists pieces in display order. Keep a unique, stable lowercase `id`, a `name`, a boolean `featured`, one `primary` photo and an ordered `supporting` array (possibly empty). Omit `material` and `detail` when unknown. Set `featured` to `true` for Selected pieces.
+- **home.json** sets the carousel order with a nonempty list of unique collection filenames. **about.json** supplies the photo for About and the Home introduction. Use a collection filename or a separate ImageKit photo object with `src`, `width`, `height` and `alt` in `image`.
 
-For each photo, replace the entire image object with the public ImageKit original URL, its actual pixel dimensions and a short description. Example only:
-
-```json
-{
-  "src": "https://ik.imagekit.io/haticehandmade/atelier/jacket.jpg",
-  "width": 2400,
-  "height": 1100,
-  "alt": "Cream jacket with a woven rust band across the shoulders.",
-  "focus": "77% 20%"
-}
-```
-
-Use an untransformed URL without tokens. Width variants are automatic. Optional `focus` sets the crop position horizontally and vertically. Use a wide cover (about 2.2:1) with the subject on the right and a portrait (about 4:5) for the details. ImageKit is the sole source of photos in development and production. Upload to the haticehandmade account first. Samples live under https://ik.imagekit.io/haticehandmade/samples/. Never add local photo copies or fallbacks. Keep branding SVGs local.
+Upload each photo to the existing ImageKit account under `collections/<piece-id>/`. In collections.json enter its unique filename as part of the full public `src` URL, original pixel `width` and `height`, descriptive `alt` and a short `view` label. Omit query parameters. The site generates responsive variants. Keep reference photographs outside the site source and Git. Branding SVGs stay local.
 
 **Locally**, save the JSON, check the dev preview, then run both checks above. **On GitHub**, open the JSON file, choose Edit, review the diff and propose the change on a branch. Review the Pages preview once connected. Get Emir’s approval for publishing.
 
-**Before launch**, replace sample material, verify contacts and the site URL, and clear `previewNote` to an empty string in site.json. This removes the visible disclosure and the preview’s `noindex` directive. Rebuild and review all four pages.
+**Before publishing**, review all four built pages, run `git diff --check` and inspect the staged changes with `git diff --cached` and `git diff --cached --check`. Keep photographs, `media-workspace/`, secrets and generated files out of Git. Keep `noindex` set to `true` until Emir explicitly approves indexing. The public robots.txt allows crawlers to read this directive.

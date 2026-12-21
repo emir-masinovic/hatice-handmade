@@ -1,32 +1,31 @@
 ---
+import Heirloom from '../assets/logos/heirloom.svg';
+import Selvedge from '../assets/logos/selvedge.svg';
+import Lattice from '../assets/logos/lattice.svg';
 import site from '../data/site.json';
+
+const logos = { heirloom: Heirloom, selvedge: Selvedge, lattice: Lattice };
+if (!Object.hasOwn(logos, site.logoVariant)) {
+  throw new Error('Set logoVariant in site.json to heirloom, selvedge or lattice.');
+}
+const Logo = logos[site.logoVariant as keyof typeof logos];
 ---
-<a class="wordmark" href="/">
-  <img src="/mark.svg" width="39" height="47" alt="" />
-  <span>{site.name}<small>{site.subtitle}</small></span>
+
+<a class="wordmark" href="/" aria-label={`${site.name} ${site.subtitle}`}>
+  <Logo aria-hidden="true" focusable="false" />
 </a>
 
 <style>
   .wordmark {
-    display: inline-flex;
-    align-items: center;
-    gap: .65rem;
-    width: fit-content;
-    font: 2.5rem/.94 var(--serif);
-    letter-spacing: -.045em;
-  }
-
-  small {
     display: block;
-    margin: .38rem 0 0 .18rem;
-    font: 500 .56rem/1.1 var(--sans);
-    text-transform: uppercase;
-    letter-spacing: .32em;
+    width: clamp(11rem, 20vw, 13rem);
   }
-
-  @media (max-width: 45rem) {
-    .wordmark { font-size: 2.1rem; gap: .45rem; }
-    img { width: 32px; height: auto; }
-    small { font-size: .47rem; }
+  .wordmark :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  @media (max-width: 50rem) {
+    .wordmark { width: 10.2rem; }
   }
 </style>

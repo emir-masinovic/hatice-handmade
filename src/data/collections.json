@@ -1,70 +1,190 @@
 {
   "title": "Collections",
-  "description": "A garment lookbook exploring silhouette, fabric and the details of handwork.",
-  "eyebrow": "The lookbook",
-  "introduction": "A closer look at the cloth, the cut and the stitches that bring them together.",
+  "description": "Explore Hatice’s handcrafted bags and sleeveless top through photographs of the patterns, handles, linings and finishes.",
   "indexLabel": "Skip to a piece",
-  "contactLink": "Ask about a piece",
+  "contactLink": "Get in touch",
+  "viewer": {
+    "open": "Enlarge",
+    "previous": "Previous photograph",
+    "next": "Next photograph",
+    "close": "Close viewer",
+    "error": "This photograph could not be loaded."
+  },
   "pieces": [
     {
-      "id": "meadow",
-      "name": "Meadow Jacket",
-      "material": "Handwoven linen",
-      "detail": "A band of rust diamonds runs from shoulder to shoulder. The pattern turns at the sleeves and follows the arm down to a short, loose fringe.",
+      "id": "tan-openwork-bag",
+      "name": "Natural Crochet Tote",
       "featured": true,
-      "portrait": {
-        "src": "https://ik.imagekit.io/haticehandmade/samples/jacket.png",
-        "width": 1122,
-        "height": 1402,
-        "alt": "Rust diamonds woven across the back of a cream jacket with fringed sleeves."
+      "primary": {
+        "view": "Front",
+        "src": "https://ik.imagekit.io/haticehandmade/collections/tan-openwork-bag/tan-openwork-bag-front.jpeg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Tan openwork bag with dark beaded handles attached to round rings."
       },
-      "cover": {
-        "src": "https://ik.imagekit.io/haticehandmade/samples/hills.png",
-        "width": 1860,
-        "height": 846,
-        "alt": "A model in a patterned cream jacket and rust skirt faces the hills at sunset.",
-        "focus": "77% 18%"
-      }
+      "supporting": [
+        {
+          "view": "Handles",
+          "src": "https://ik.imagekit.io/haticehandmade/collections/tan-openwork-bag/tan-openwork-bag-handle-detail.jpeg",
+          "width": 1200,
+          "height": 1600,
+          "alt": "One dark beaded handle folded over the openwork front of the tan bag."
+        },
+        {
+          "view": "Interior",
+          "src": "https://ik.imagekit.io/haticehandmade/collections/tan-openwork-bag/tan-openwork-bag-interior.jpeg",
+          "width": 1272,
+          "height": 1600,
+          "alt": "Overhead view into the tan bag showing a pale lining, pocket and clasp."
+        },
+        {
+          "view": "Base",
+          "src": "https://ik.imagekit.io/haticehandmade/collections/tan-openwork-bag/tan-openwork-bag-base.jpeg",
+          "width": 1600,
+          "height": 1200,
+          "alt": "Long rounded base of the tan bag with closely spaced rows of stitches."
+        }
+      ]
     },
     {
-      "id": "clay",
-      "name": "Clay Dress",
-      "material": "Embroidered linen",
-      "detail": "Narrow pleats open into a full skirt. The sleeves gather into close cuffs, each edged with a fine band of cream embroidery.",
+      "id": "square-motif-sleeveless-top",
+      "name": "Mosaic Top",
       "featured": true,
-      "portrait": {
-        "src": "https://ik.imagekit.io/haticehandmade/samples/dress.png",
-        "width": 1122,
-        "height": 1402,
-        "alt": "Fine pleats and embroidered cuffs on a full terracotta dress."
+      "primary": {
+        "view": "Angled view",
+        "src": "https://ik.imagekit.io/haticehandmade/collections/square-motif-sleeveless-top/square-motif-sleeveless-top-angled.jpeg",
+        "width": 720,
+        "height": 1600,
+        "alt": "Sleeveless cream top on a mannequin, with rows of brown and ochre square motifs."
       },
-      "cover": {
-        "src": "https://ik.imagekit.io/haticehandmade/samples/dress-wide.png",
-        "width": 1860,
-        "height": 846,
-        "alt": "A terracotta skirt fans out as the wearer walks past a sunlit plaster wall.",
-        "focus": "79% 12%"
-      }
+      "supporting": [
+        {
+          "view": "Side detail",
+          "src": "https://ik.imagekit.io/haticehandmade/collections/square-motif-sleeveless-top/square-motif-sleeveless-top-side-detail.jpeg",
+          "width": 720,
+          "height": 1600,
+          "alt": "A close view of the joined squares, ribbed neckline and arm opening."
+        }
+      ]
     },
     {
-      "id": "dusk",
-      "name": "Dusk Waistcoat",
-      "material": "Handwoven cotton",
-      "detail": "Pale stitches pick out the edges of the indigo cloth. Two pairs of soft ties draw the front together over a loose blouse.",
+      "id": "cream-floral-openwork-bag",
+      "name": "Floral Clasp Bag",
       "featured": true,
-      "portrait": {
-        "src": "https://ik.imagekit.io/haticehandmade/samples/vest.png",
-        "width": 1122,
-        "height": 1402,
-        "alt": "Indigo waistcoat with a cream running stitch and two bows over a gathered blouse."
+      "primary": {
+        "view": "Angled view",
+        "src": "https://ik.imagekit.io/haticehandmade/collections/cream-floral-openwork-bag/cream-floral-openwork-bag-angled.jpeg",
+        "width": 900,
+        "height": 1600,
+        "alt": "Cream floral openwork bag with a pale frame and a gold-tone chain at its side."
       },
-      "cover": {
-        "src": "https://ik.imagekit.io/haticehandmade/samples/vest-wide.png",
-        "width": 1862,
-        "height": 845,
-        "alt": "A model adjusts the waistcoat’s lower tie in a field of dry grass.",
-        "focus": "79% 45%"
-      }
+      "supporting": [
+        {
+          "view": "Front",
+          "src": "https://ik.imagekit.io/haticehandmade/collections/cream-floral-openwork-bag/cream-floral-openwork-bag-front.jpeg",
+          "width": 900,
+          "height": 1600,
+          "alt": "Raised flowers across the cream bag beneath a pair of white clasp knobs."
+        },
+        {
+          "view": "Chain",
+          "src": "https://ik.imagekit.io/haticehandmade/collections/cream-floral-openwork-bag/cream-floral-openwork-bag-hanging-chain-front.jpeg",
+          "width": 900,
+          "height": 1600,
+          "alt": "The cream floral bag suspended from its long chain."
+        },
+        {
+          "view": "Interior",
+          "src": "https://ik.imagekit.io/haticehandmade/collections/cream-floral-openwork-bag/cream-floral-openwork-bag-interior.jpeg",
+          "width": 900,
+          "height": 1600,
+          "alt": "Open frame revealing a light lining inside the floral bag."
+        },
+        {
+          "view": "Open side",
+          "src": "https://ik.imagekit.io/haticehandmade/collections/cream-floral-openwork-bag/cream-floral-openwork-bag-open-side.jpeg",
+          "width": 900,
+          "height": 1600,
+          "alt": "Side view of the flower motifs and the two halves of the open frame."
+        }
+      ]
+    },
+    {
+      "id": "black-ribbed-bag",
+      "name": "Noir Bag",
+      "featured": false,
+      "primary": {
+        "view": "Front",
+        "src": "https://ik.imagekit.io/haticehandmade/collections/black-ribbed-bag/black-ribbed-bag-front.jpeg",
+        "width": 900,
+        "height": 1600,
+        "alt": "Black bag with diagonal ribs and two curved, amber-coloured handles."
+      },
+      "supporting": [
+        {
+          "view": "Chain",
+          "src": "https://ik.imagekit.io/haticehandmade/collections/black-ribbed-bag/black-ribbed-bag-chain-detail.jpeg",
+          "width": 900,
+          "height": 1600,
+          "alt": "A gold-tone chain drapes across the black ribs between curved handles."
+        },
+        {
+          "view": "Interior",
+          "src": "https://ik.imagekit.io/haticehandmade/collections/black-ribbed-bag/black-ribbed-bag-interior.jpeg",
+          "width": 900,
+          "height": 1600,
+          "alt": "Open black bag showing a dark lining and a round clasp."
+        },
+        {
+          "view": "Base",
+          "src": "https://ik.imagekit.io/haticehandmade/collections/black-ribbed-bag/black-ribbed-bag-base.jpeg",
+          "width": 1600,
+          "height": 900,
+          "alt": "Flat black base with small round feet beneath the ribbed sides."
+        }
+      ]
+    },
+    {
+      "id": "cream-ribbed-bag",
+      "name": "Cream Ribbed Bag",
+      "featured": false,
+      "primary": {
+        "view": "Angled view",
+        "src": "https://ik.imagekit.io/haticehandmade/collections/cream-ribbed-bag/cream-ribbed-bag-angled.jpeg",
+        "width": 900,
+        "height": 1600,
+        "alt": "Cream ribbed bag with a strand of round beads resting against the front."
+      },
+      "supporting": [
+        {
+          "view": "Raised handles",
+          "src": "https://ik.imagekit.io/haticehandmade/collections/cream-ribbed-bag/cream-ribbed-bag-raised-handle-front.jpeg",
+          "width": 900,
+          "height": 1600,
+          "alt": "Cream bag held up by two handles of pale round beads."
+        },
+        {
+          "view": "Side",
+          "src": "https://ik.imagekit.io/haticehandmade/collections/cream-ribbed-bag/cream-ribbed-bag-side.jpeg",
+          "width": 900,
+          "height": 1600,
+          "alt": "Side view of the cream bag with the beaded handles folded down."
+        },
+        {
+          "view": "Interior",
+          "src": "https://ik.imagekit.io/haticehandmade/collections/cream-ribbed-bag/cream-ribbed-bag-interior.jpeg",
+          "width": 900,
+          "height": 1600,
+          "alt": "Light lining and round fastening inside the cream bag."
+        },
+        {
+          "view": "Base",
+          "src": "https://ik.imagekit.io/haticehandmade/collections/cream-ribbed-bag/cream-ribbed-bag-base.jpeg",
+          "width": 1600,
+          "height": 900,
+          "alt": "Narrow ribbed base of the cream bag resting on a wooden table."
+        }
+      ]
     }
   ]
 }

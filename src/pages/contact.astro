@@ -1,50 +1,60 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
-import ResponsiveImage from '../components/images/ResponsiveImage.astro';
 import IconInstagram from '../components/IconInstagram.astro';
-import IconArrow from '../components/IconArrow.astro';
+import IconEmail from '../components/IconEmail.astro';
 import contact from '../data/contact.json';
 import site from '../data/site.json';
+
+const email = site.email.trim();
+const EmailTag = email ? 'a' : 'div';
 ---
 
-<SiteLayout title={contact.title} description={contact.description} photo={contact.image}>
-  <div class="wrap story">
-    <div class="story-copy">
-      <p class="label">{contact.label}</p>
-      <h1>{contact.heading}</h1>
-      <p>{contact.intro}</p>
-      <dl>
-        <div>
-          <dt>{contact.emailLabel}</dt>
-          <dd>
-            {site.email ? <a href={`mailto:${site.email}`}>{site.email}<IconArrow /></a> : contact.pendingEmail}
-          </dd>
-        </div>
-        <div id="instagram">
-          <dt><IconInstagram />{site.instagramLabel}</dt>
-          <dd>
-            {site.instagram ? (
-              <a href={`https://www.instagram.com/${site.instagram}/`}>@{site.instagram}<IconArrow /></a>
-            ) : (
-              <>{contact.pendingInstagram}<a href="https://www.instagram.com/">{contact.instagramHome}<IconArrow /></a></>
-            )}
-          </dd>
-        </div>
-      </dl>
+<SiteLayout title={contact.title} description={contact.description}>
+  <section class="wrap contact-page">
+    <h1>{contact.heading}</h1>
+    <p>{contact.intro}</p>
+    <div class="contacts">
+      <a class="service" href={`https://www.instagram.com/${site.instagram}/`}>
+        <IconInstagram />
+        <h2>{contact.instagramLabel}</h2>
+        <span>@{site.instagram}</span>
+      </a>
+      <EmailTag class="service" href={email ? `mailto:${email}` : undefined}>
+        <IconEmail />
+        <h2>{contact.emailLabel}</h2>
+        <span>{email || contact.pendingEmail}</span>
+      </EmailTag>
     </div>
-    <div class="story-photo">
-      <ResponsiveImage photo={contact.image} sizes="(max-width: 720px) 88vw, 40vw" priority />
-    </div>
-  </div>
+  </section>
 </SiteLayout>
 
 <style>
-  dl { margin-block: 2.5rem 0; }
-  dl div { padding-block: 1.4rem; border-top: 1px solid var(--rule); }
-  dt, a { display: flex; align-items: center; gap: .65rem; }
-  dt { font-size: 1.5rem; font-family: var(--serif); }
-  dd { margin: .45rem 0 0; color: var(--muted); font-size: .95rem; overflow-wrap: anywhere; }
-  a { justify-content: space-between; color: var(--rust); min-height: 44px; }
-  a:hover { text-decoration: underline; text-underline-offset: .35rem; }
-  a :global(svg) { transform: rotate(-45deg); flex-shrink: 0; }
+  :global(body:has(.contact-page)) { display: flex; flex-direction: column; min-height: 100svh; }
+  :global(main:has(.contact-page)) { flex: 1; display: grid; place-items: center; }
+  .contact-page { text-align: center; padding-block: var(--section); }
+  h1 { margin-bottom: 1.5rem; font-size: clamp(3rem, 7vw, 7rem); }
+  h1 + p { color: var(--muted); max-width: 32rem; margin: 0 auto 2rem; text-wrap: balance; }
+  .contacts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+    max-width: 34rem;
+    margin-inline: auto;
+    place-items: start center;
+  }
+  .service {
+    display: grid;
+    justify-items: center;
+    gap: .5rem;
+    padding: .5rem;
+    overflow-wrap: anywhere;
+  }
+  .service :global(svg) { width: 28px; height: 28px; color: var(--rust); }
+  .service h2 { font-size: 1.5rem; line-height: 1.2; letter-spacing: normal; }
+  div.service span { color: var(--muted); }
+  a.service { transition: color .2s; }
+  a.service:is(:hover, :focus-visible) { color: var(--rust); }
+  @media (max-width: 26rem) {
+    .contacts { grid-template-columns: 1fr; gap: 1.25rem; }
+  }
 </style>

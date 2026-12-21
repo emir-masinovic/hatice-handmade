@@ -8,15 +8,19 @@ import { resolvePhoto, type Photo } from '../components/images/photos';
 interface Props {
   title: string;
   description: string;
-  photo: Photo;
+  photo?: Photo;
 }
 
 const { title, description, photo } = Astro.props;
+if (typeof site.showFooter !== 'boolean') throw new Error('Set showFooter to true or false in site.json.');
+if (typeof site.previewNote !== 'string' || typeof site.noindex !== 'boolean') {
+  throw new Error('site.json needs a previewNote string and a boolean noindex setting.');
+}
 const brand = `${site.name} ${site.subtitle}`;
+const instagramHref = `https://www.instagram.com/${site.instagram}/`;
 const socialTitle = `${title} — ${brand}`;
 const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
-const image = resolvePhoto(photo);
-const shareUrl = image.atWidth(Math.min(image.width, 1280));
+const shareUrl = photo && resolvePhoto(photo).atWidth(Math.min(photo.width, 1280));
 const links = Object.entries(site.navigation).map(([key, label]) => ({
   href: key === 'home' ? '/' : `/${key}/`,
   label,
@@ -32,7 +36,7 @@ const pageTitle = current && current.href !== '/' ? `${current.label} | ${brand}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    {site.previewNote && <meta name="robots" content="noindex" />}
+    {site.noindex && <meta name="robots" content="noindex" />}
     {canonical && <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/mark.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
@@ -40,37 +44,40 @@ const pageTitle = current && current.href !== '/' ? `${current.label} | ${brand}
     <meta property="og:title" content={socialTitle} />
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={canonical} />}
-    <meta property="og:image" content={shareUrl} />
-    <meta property="og:image:alt" content={photo.alt} />
-    <meta name="twitter:card" content="summary_large_image" />
+    {photo && (
+      <>
+        <meta property="og:image" content={shareUrl} />
+        <meta property="og:image:alt" content={photo.alt} />
+      </>
+    )}
+    <meta name="twitter:card" content={photo ? 'summary_large_image' : 'summary'} />
   </head>
   <body>
     <a href="#main" class="skip">{site.skip}</a>
     <header>
       <IconLogo />
+      <!-- Only the link in the current layout's reading order is visible and focusable. -->
+      <a class="instagram mobile" href={instagramHref} aria-label={site.instagramLabel}>
+        <IconInstagram /><span>{site.instagramLabel}</span>
+      </a>
       <nav aria-label="Main">
         {links.map(({ href, label }) => (
           <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>{label}</a>
         ))}
       </nav>
-      <a class="instagram" href={site.instagram ? `https://www.instagram.com/${site.instagram}/` : '/contact/#instagram'}
-         aria-label={site.instagramLabel}>
-        <IconInstagram />
-        <span>{site.instagramLabel}</span>
+      <a class="instagram desktop" href={instagramHref} aria-label={site.instagramLabel}>
+        <IconInstagram /><span>{site.instagramLabel}</span>
       </a>
     </header>
     <main id="main">
       <slot />
     </main>
-    <footer class="wrap">
-      <div class="footer-row">
-        <IconLogo />
-        <nav aria-label="Footer">
-          {links.map(({ href, label }) => <a href={href}>{label}</a>)}
-        </nav>
-      </div>
-      {site.previewNote && <p>{site.previewNote}</p>}
-    </footer>
+    {site.showFooter && (
+      <footer class="wrap">
+        <p>© {site.copyrightYear} {brand}</p>
+        {site.previewNote && <p>{site.previewNote}</p>}
+      </footer>
+    )}
   </body>
 </html>
 
@@ -84,15 +91,13 @@ const pageTitle = current && current.href !== '/' ? `${current.label} | ${brand}
     transform: translateY(-200%);
   }
   .skip:focus { transform: none; }
-  header, .footer-row {
+  header {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     gap: 1rem;
     align-items: center;
     font-size: .91rem;
     letter-spacing: .02em;
-  }
-  header {
     position: sticky;
     top: 0;
     z-index: 2;
@@ -101,7 +106,6 @@ const pageTitle = current && current.href !== '/' ? `${current.label} | ${brand}
     background: var(--paper);
     border-bottom: 1px solid var(--rule);
   }
-  .footer-row { grid-template-columns: 1fr auto; }
   nav { display: flex; gap: clamp(1.8rem, 3.5vw, 4rem); }
   nav a { position: relative; padding-block: .7rem; }
   nav a::after {
@@ -122,12 +126,14 @@ const pageTitle = current && current.href !== '/' ? `${current.label} | ${brand}
     align-items: center;
     min-height: 44px;
   }
+  .mobile { display: none; }
   .instagram:hover, [aria-current] { color: var(--rust); }
-  footer { padding-block: 3rem; }
-  footer p { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 2rem; }
+  footer { padding-block: 1.75rem; text-align: center; color: var(--muted); font-size: .82rem; }
 
   @media (max-width: 50rem) {
-    header, .footer-row {
+    .desktop { display: none; }
+    .mobile { display: flex; }
+    header {
       grid-template-columns: 1fr auto;
       gap: .3rem 0;
       font-size: .86rem;
@@ -135,12 +141,10 @@ const pageTitle = current && current.href !== '/' ? `${current.label} | ${brand}
     header { padding-block: .35rem .15rem; row-gap: 0; }
     header nav a { padding-block: .5rem; }
     nav { grid-row: 2; grid-column: 1 / -1; justify-content: space-between; gap: .4rem; }
-    .footer-row { grid-template-columns: 1fr; justify-items: center; row-gap: 1rem; }
-    .footer-row nav { width: 100%; }
   }
   @media (max-width: 23rem) {
     .instagram span { display: none; }
     .instagram { width: 44px; justify-content: center; }
-    header, .footer-row { font-size: .8rem; }
+    header { font-size: .8rem; }
   }
 </style>

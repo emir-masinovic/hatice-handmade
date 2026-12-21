@@ -10,7 +10,7 @@ interface Props {
 const { photo, sizes, priority = false } = Astro.props;
 const { width, height, atWidth } = resolvePhoto(photo);
 const largest = Math.min(width, 2400);
-const widths = [400, 640, 828, 1080, 1280, 1600, 1920].filter(size => size < largest);
+const widths = [160, 240, 320, 400, 640, 828, 1080, 1280, 1600, 1920].filter(size => size < largest);
 widths.push(largest);
 const sources = widths.map(atWidth);
 const fallback = widths.findIndex(size => size >= Math.min(1080, largest));
@@ -34,6 +34,6 @@ const fallback = widths.findIndex(size => size >= Math.min(1080, largest));
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
   }
 </style>

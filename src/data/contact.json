@@ -1,17 +1,9 @@
 {
   "title": "Contact",
-  "description": "Contact Hatice about the garments, materials and techniques in the lookbook.",
-  "label": "Contact the atelier",
+  "description": "Contact Hatice on Instagram to ask about a Loomora Craftt bag or garment.",
   "heading": "Get in touch",
-  "intro": "Curious about a fabric or a particular stitch? If a piece caught your eye, include its name when you write to Hatice.",
+  "intro": "Have a question about a piece? We would love to hear from you.",
+  "instagramLabel": "Instagram",
   "emailLabel": "Email",
-  "pendingEmail": "Address coming soon",
-  "pendingInstagram": "Profile coming soon",
-  "instagramHome": "Open Instagram",
-  "image": {
-    "src": "https://ik.imagekit.io/haticehandmade/samples/cloth.png",
-    "width": 1122,
-    "height": 1402,
-    "alt": "Fringed linen, embroidered fabric, a spool of thread and brass scissors on a wooden table."
-  }
+  "pendingEmail": "Coming soon"
 }

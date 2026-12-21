@@ -1,0 +1,131 @@
+---
+import IconArrow from '../IconArrow.astro';
+import { viewer } from '../../data/collections.json';
+---
+
+<dialog class="viewer">
+  <div class="toolbar">
+    <p aria-live="polite" aria-atomic="true"></p>
+    <button type="button" class="close" autofocus aria-label={viewer.close}>×</button>
+  </div>
+  <div class="stage">
+    <span role="status" hidden>{viewer.error}</span>
+  </div>
+  <div class="navigation">
+    <button type="button" class="previous" aria-label={viewer.previous}><IconArrow /></button>
+    <span aria-hidden="true"></span>
+    <button type="button" class="next" aria-label={viewer.next}><IconArrow /></button>
+  </div>
+</dialog>
+
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>('.viewer')!;
+  if (typeof viewer.showModal === 'function') {
+    const stage = viewer.querySelector<HTMLElement>('.stage')!;
+    const error = stage.querySelector('span')!;
+    const caption = viewer.querySelector('p')!;
+    const navigation = viewer.querySelector<HTMLElement>('.navigation')!;
+    const count = navigation.querySelector('span')!;
+    let opener: HTMLAnchorElement;
+    let group: HTMLAnchorElement[];
+    let index: number;
+
+    function display(position: number) {
+      index = (position + group.length) % group.length;
+      const link = group[index];
+      const photo = link.querySelector('img')!;
+      caption.textContent = `${viewer.ariaLabel} — ${link.dataset.photo} (${index + 1}/${group.length})`;
+      count.textContent = `${index + 1} / ${group.length}`;
+      error.hidden = true;
+
+      // Let the browser reuse a cached candidate or select one for the uncropped view.
+      const image = new Image();
+      const ratio = Number(photo.getAttribute('width')) / Number(photo.getAttribute('height'));
+      image.alt = photo.alt;
+      image.sizes = Math.ceil(Math.min(stage.clientWidth, stage.clientHeight * ratio)) + 'px';
+      image.onerror = () => {
+        if (image.parentElement !== stage) return;
+        image.remove();
+        error.hidden = false;
+      };
+      stage.querySelector('img')?.remove();
+      stage.append(image);
+      image.srcset = photo.srcset;
+      image.src = link.href;
+    }
+
+    document.querySelectorAll<HTMLAnchorElement>('a[data-photo]').forEach(link => {
+      link.setAttribute('aria-haspopup', 'dialog');
+      link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        opener = link;
+        const article = link.closest('article')!;
+        group = Array.from(article.querySelectorAll<HTMLAnchorElement>('a[data-photo]'));
+        navigation.hidden = group.length < 2;
+        viewer.ariaLabel = article.querySelector('h2')!.textContent;
+        viewer.showModal();
+        display(group.indexOf(link));
+      });
+    });
+
+    viewer.querySelector('.previous')!.addEventListener('click', () => display(index - 1));
+    viewer.querySelector('.next')!.addEventListener('click', () => display(index + 1));
+    viewer.querySelector('.close')!.addEventListener('click', () => viewer.close());
+    viewer.addEventListener('click', event => {
+      if (event.target === viewer) viewer.close();
+    });
+    viewer.addEventListener('keydown', event => {
+      if (group.length < 2 || event.altKey || event.metaKey || event.ctrlKey) return;
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        display(index + (event.key === 'ArrowRight' ? 1 : -1));
+      }
+    });
+    viewer.addEventListener('close', () => {
+      stage.querySelector('img')?.remove();
+      opener.focus({ preventScroll: true });
+    });
+  }
+</script>
+
+<style>
+  :global(html:has(.viewer[open])) { overflow: hidden; scrollbar-gutter: stable; }
+  .viewer {
+    border: 0;
+    padding: 0;
+    width: min(96vw, 100rem);
+    height: 96vh;
+    height: 96dvh;
+    max-width: none;
+    max-height: none;
+    background: transparent;
+    color: var(--paper);
+  }
+  .viewer::backdrop { background: #211c17f7; }
+  .viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: 100%; }
+  .stage { display: flex; align-items: center; justify-content: center; }
+  .stage :global(img) { width: 100%; height: 100%; object-fit: contain; }
+  .toolbar, .navigation:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .5rem .8rem;
+    gap: 1rem;
+    font-size: .9rem;
+  }
+  .navigation:not([hidden]) { justify-content: center; gap: 1.5rem; font-variant-numeric: tabular-nums; }
+  button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    font-size: 1.9rem;
+    line-height: 1;
+  }
+  button:hover { background: var(--muted); }
+  .previous :global(svg) { transform: rotate(180deg); }
+</style>

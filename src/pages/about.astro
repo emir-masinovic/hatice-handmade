@@ -3,32 +3,20 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import IconArrow from '../components/IconArrow.astro';
 import ResponsiveImage from '../components/images/ResponsiveImage.astro';
 import about from '../data/about.json';
-import contact from '../data/contact.json';
+import { aboutPhoto } from '../data/lookbook';
+
+const photo = aboutPhoto(about.image);
 ---
 
-<SiteLayout title={about.title} description={about.description} photo={about.image}>
+<SiteLayout title={about.title} description={about.description} photo={photo}>
   <section class="wrap story">
     <div class="story-photo">
-      <ResponsiveImage photo={about.image} sizes="(max-width: 720px) 88vw, 40vw" priority />
+      <ResponsiveImage photo={photo} sizes="(max-width: 720px) min(88vw, 400px), min(40vw, 480px)" priority />
     </div>
     <div class="story-copy">
-      <p class="label">{about.label}</p>
       <h1>{about.title}</h1>
-      <p class="lead">{about.intro}</p>
-      <p>{about.text}</p>
-    </div>
-  </section>
-  <section class="tinted">
-    <div class="wrap story">
-      <div class="story-copy">
-        <p class="label">{about.craftLabel}</p>
-        <h2>{about.craftTitle}</h2>
-        {about.craft.map(paragraph => <p>{paragraph}</p>)}
-        <a class="text-link" href="/collections/">{about.link}<IconArrow /></a>
-      </div>
-      <div class="story-photo">
-        <ResponsiveImage photo={contact.image} sizes="(max-width: 720px) 88vw, 40vw" />
-      </div>
+      {about.paragraphs.map((paragraph, index) => <p class:list={{ lead: index === 0 }}>{paragraph}</p>)}
+      <a class="text-link" href="/collections/">{about.link}<IconArrow /></a>
     </div>
   </section>
 </SiteLayout>

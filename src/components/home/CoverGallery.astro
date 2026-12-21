@@ -1,49 +1,61 @@
 ---
+import IconArrow from '../IconArrow.astro';
 import ResponsiveImage from '../images/ResponsiveImage.astro';
 import home from '../../data/home.json';
 import { slides } from '../../data/lookbook';
 
-// Include the full landscape width behind tall crops.
-const coverSizes = '(max-width: 720px) clamp(1200px, 167svh, 1800px), max(100vw, clamp(1232px, 163svh, 128vw))';
+const firstPiece = slides[0].piece;
 ---
 
-<section class="gallery" aria-label={home.gallery}>
-  {slides.map(({ cover, name }, index) => (
-    <div class="slide" hidden={index !== 0} data-name={name}>
-      {index === 0 ? (
-        <ResponsiveImage photo={cover} sizes={coverSizes} priority />
-      ) : (
-        <template><ResponsiveImage photo={cover} sizes={coverSizes} /></template>
-      )}
-    </div>
-  ))}
+<section class="gallery tinted" aria-label={home.gallery}>
   <div class="wrap">
     <div class="intro">
       <p class="label">{home.eyebrow}</p>
-      <h1>{home.headline}<br /><em>{home.emphasis}</em></h1>
+      <h1>{home.headline} <br /><em>{home.emphasis}</em></h1>
     </div>
-    {slides.length > 1 && (
-      <div class="controls" hidden>
-        <button class="rotation" type="button" data-pause={home.pause} data-resume={home.resume} aria-label={home.pause}>
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
-            <path class="pause" d="M3 2h3v12H3zm7 0h3v12h-3z" />
-            <path class="play" d="M4 1v14l10-7z" />
-          </svg>
-        </button>
-        <div class="dots">
-          {slides.map(({ name }, index) => (
-            <button type="button" aria-label={name} aria-current={index === 0 ? 'true' : undefined}></button>
-          ))}
+    <div class="frame">
+      {slides.map(({ photo, piece }, index) => {
+        const ratio = photo.width / photo.height;
+        const sizes = `(max-width: 45rem) min(88vw, ${ratio * 55}svh), min(42vw, ${ratio * 70}svh, ${ratio * 44}rem)`;
+        return (
+          <div class="slide" hidden={index !== 0} data-name={piece.name} data-id={piece.id}>
+            {index === 0 ? (
+              <ResponsiveImage photo={photo} sizes={sizes} priority />
+            ) : (
+              <template><ResponsiveImage photo={photo} sizes={sizes} /></template>
+            )}
+          </div>
+        );
+      })}
+    </div>
+    <div class="actions">
+      <a class="text-link" href={`/collections/#${firstPiece.id}`}><span>{firstPiece.name}</span><IconArrow /></a>
+      {slides.length > 1 && (
+        <div class="controls" data-unavailable={home.unavailable} hidden>
+          <button class="rotation" type="button" data-pause={home.pause} data-resume={home.resume} aria-label={home.pause}>
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
+              <path class="pause" d="M3 2h3v12H3zm7 0h3v12h-3z" />
+              <path class="play" d="M4 1v14l10-7z" />
+            </svg>
+          </button>
+          <div class="dots">
+            {slides.map(({ piece }, index) => (
+              <button type="button" aria-label={piece.name} aria-current={index === 0 ? 'true' : undefined}></button>
+            ))}
+          </div>
+          <span class="announcement" aria-live="polite" aria-atomic="true"></span>
         </div>
-        <span class="announcement" aria-live="polite" aria-atomic="true"></span>
-      </div>
-    )}
+      )}
+    </div>
   </div>
 </section>
 
 <script>
   const gallery = document.querySelector<HTMLElement>('.gallery')!;
   const controls = gallery.querySelector<HTMLElement>('.controls');
+  const first = gallery.querySelector('img')!;
+  const link = gallery.querySelector<HTMLAnchorElement>('.text-link')!;
+  let onCoverError = () => first.remove();
   if (controls) {
     const slides = gallery.querySelectorAll<HTMLElement>('.slide');
     const dots = controls.querySelectorAll<HTMLButtonElement>('.dots button');
@@ -52,7 +64,7 @@ const coverSizes = '(max-width: 720px) clamp(1200px, 167svh, 1800px), max(100vw,
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let paused = motion.matches;
     let hovering = false;
-    let focused = false;
+    const failed = new Set<number>();
     let timer: number | undefined;
     let index = 0;
     let request = 0;
@@ -60,16 +72,45 @@ const coverSizes = '(max-width: 720px) clamp(1200px, 167svh, 1800px), max(100vw,
 
     function schedule() {
       clearTimeout(timer);
+      rotation.disabled = slides.length - failed.size < 2;
+      if (rotation.disabled) paused = true;
       rotation.classList.toggle('paused', paused);
       rotation.ariaLabel = paused ? rotation.dataset.resume! : rotation.dataset.pause!;
-      if (!paused && !hovering && !focused && !document.hidden) {
-        timer = window.setTimeout(() => show(index + 1, false), 10000);
+      if (!paused && !hovering && !document.hidden) {
+        timer = window.setTimeout(() => show(nextAvailable(), false), 10000);
       }
     }
 
-    async function show(target: number, manual = true) {
+    function nextAvailable() {
+      for (let step = 1; step < slides.length; step++) {
+        const candidate = (index + step) % slides.length;
+        if (!failed.has(candidate)) return candidate;
+      }
+      return index;
+    }
+
+    function unavailable(i: number) {
+      if (failed.has(i)) return;
+      failed.add(i);
+      slides[i].querySelector('img')?.remove();
+      dots[i].setAttribute('aria-disabled', 'true');
+      dots[i].tabIndex = -1;
+      if (failed.has(index)) {
+        slides[index].hidden = true;
+        dots[index].removeAttribute('aria-current');
+        if (failed.size < slides.length) {
+          show(nextAvailable(), false);
+          return;
+        }
+        controls!.hidden = true;
+        gallery.querySelector('.frame')!.textContent = controls!.dataset.unavailable!;
+      }
+      schedule();
+    }
+
+    async function show(next: number, manual = true) {
+      if (failed.has(next)) return;
       clearTimeout(timer);
-      const next = target % slides.length;
       const token = ++request;
       if (next === index) {
         schedule();
@@ -80,16 +121,21 @@ const coverSizes = '(max-width: 720px) clamp(1200px, 167svh, 1800px), max(100vw,
       if (template) template.replaceWith(template.content);
       const image = slide.querySelector('img')!;
       image.loading = 'eager';
+      const onFailure = () => {
+        if (manual && token === request) announcement.textContent = controls!.dataset.unavailable!;
+        unavailable(next);
+      };
+      image.onerror = onFailure;
       try {
         await image.decode();
         // Finish the current blend before responding to rapid selections.
         if (fading) await fading.finished;
       } catch {
-        if (token === request) schedule();
+        onFailure();
         return;
       }
-      if (token !== request) return;
-      if (!manual && (paused || hovering || focused || document.hidden)) return;
+      if (token !== request || failed.has(next)) return;
+      if (!manual && !failed.has(index) && (paused || hovering || document.hidden)) return;
       const outgoing = slides[index];
       outgoing.setAttribute('aria-hidden', 'true');
       dots[index].removeAttribute('aria-current');
@@ -97,11 +143,13 @@ const coverSizes = '(max-width: 720px) clamp(1200px, 167svh, 1800px), max(100vw,
       slide.hidden = false;
       slide.removeAttribute('aria-hidden');
       dots[index].setAttribute('aria-current', 'true');
+      link.hash = slide.dataset.id!;
+      link.querySelector('span')!.textContent = slide.dataset.name!;
       if (manual) announcement.textContent = slide.dataset.name!;
       schedule();
 
       // Fade over an opaque image so the gallery background never shows through.
-      if (!motion.matches) {
+      if (!motion.matches && !outgoing.hidden) {
         fading = outgoing.animate([{ opacity: 1 }, { opacity: 0 }], {
           duration: 600, easing: 'ease-in-out', fill: 'forwards',
         });
@@ -117,7 +165,7 @@ const coverSizes = '(max-width: 720px) clamp(1200px, 167svh, 1800px), max(100vw,
     dots.forEach((dot, i) => dot.addEventListener('click', () => show(i)));
     rotation.addEventListener('click', () => {
       paused = !paused;
-      if (!paused) focused = hovering = false;
+      if (!paused) hovering = false;
       schedule();
     });
     gallery.addEventListener('pointerenter', event => {
@@ -125,8 +173,12 @@ const coverSizes = '(max-width: 720px) clamp(1200px, 167svh, 1800px), max(100vw,
       schedule();
     });
     gallery.addEventListener('pointerleave', () => { hovering = false; schedule(); });
-    gallery.addEventListener('focusin', () => { focused = true; schedule(); });
-    gallery.addEventListener('focusout', () => { focused = false; schedule(); });
+    gallery.addEventListener('focusin', event => {
+      if (event.target instanceof HTMLElement && event.target.matches(':focus-visible')) {
+        paused = true;
+        schedule();
+      }
+    });
     motion.addEventListener('change', () => {
       if (motion.matches) {
         paused = true;
@@ -137,65 +189,58 @@ const coverSizes = '(max-width: 720px) clamp(1200px, 167svh, 1800px), max(100vw,
     document.addEventListener('visibilitychange', schedule);
     controls.hidden = false;
     schedule();
+    onCoverError = () => unavailable(0);
   }
+  // The server-rendered cover can fail before this script runs.
+  if (first.complete && !first.naturalWidth) onCoverError();
+  else first.onerror = onCoverError;
 </script>
 
 <style>
-  .gallery {
-    position: relative;
-    isolation: isolate;
-    background: #3c3227;
-    color: #fffbf2;
-  }
-  .slide, .gallery::after {
-    position: absolute;
-    inset: 0;
-    z-index: -3;
-  }
-  .slide[aria-hidden="true"] { z-index: -2; }
-  .gallery::after {
-    content: '';
-    z-index: -1;
-    background: linear-gradient(90deg, #17130b59, transparent 68%),
-                linear-gradient(transparent 68%, #170d025c);
-  }
   .wrap {
-    min-height: clamp(35rem, 74svh, 58vw);
-    position: relative;
-    display: flex;
-    align-items: center;
-    padding-block: 5rem 7rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: 4vw;
+    padding-block: clamp(1.5rem, 3vw, 3.5rem);
   }
-  .intro { margin-left: 2%; }
-  .label {
-    display: flex;
-    align-items: center;
-    gap: 1.1rem;
-    color: inherit;
-    letter-spacing: .23em;
-  }
-  .label::before { content: ''; width: 2.75rem; height: 1px; background: currentColor; }
+  .intro, .actions { margin-left: 8%; }
+  .intro { grid-row: 2; }
+  .label { display: flex; gap: 1rem; align-items: center; }
+  .label::before { content: ''; background: currentColor; width: 2.5rem; height: 1px; }
   h1 {
+    font-size: clamp(4rem, 8vw, 9rem);
+    line-height: .94;
+    letter-spacing: -.05em;
     margin: 1.6rem 0 0 -.04em;
-    font-size: clamp(4.4rem, 7.6vw, 9rem);
-    line-height: .96;
-    letter-spacing: -.045em;
   }
-  em { font-weight: 400; }
-  .controls:not([hidden]) {
-    position: absolute;
-    bottom: 2rem;
-    inset-inline: 2% 0;
+  em { font-weight: 400; color: var(--rust); }
+  .frame {
+    grid-area: 1 / 2 / 5;
+    height: min(56vw, 70svh, 44rem);
+    min-height: 26rem;
+    position: relative;
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+  }
+  .slide { position: absolute; inset: 0; background: var(--linen); }
+  .slide[aria-hidden="true"] { z-index: 1; }
+  .actions { grid-row: 3; padding-top: 2rem; }
+  .controls {
     display: flex;
     align-items: center;
     gap: .75rem;
+    margin-top: clamp(1.5rem, 4vh, 3rem);
+    margin-left: -.65rem;
   }
+  /* Reserve the control row before enhancement so the caption stays put. */
+  .controls[hidden] { display: flex; visibility: hidden; }
   .dots { display: flex; }
   button {
     display: grid;
     place-items: center;
     border-radius: 50%;
-    transition: color .25s;
     width: 2.25rem;
     height: 2.75rem;
     background: transparent;
@@ -208,23 +253,24 @@ const coverSizes = '(max-width: 720px) clamp(1200px, 167svh, 1800px), max(100vw,
     height: .55rem;
     border: 1px solid currentColor;
     border-radius: 50%;
-    box-shadow: 0 0 3px #30292099;
   }
-  .dots [aria-current]::before { background: currentColor; transform: scale(1.3); }
+  .dots [aria-current]::before { background: var(--rust); border-color: var(--rust); transform: scale(1.3); }
   .dots button:hover::before { border-width: 2px; }
+  button:disabled, button[aria-disabled] { opacity: .45; cursor: default; }
   .rotation.paused .pause, .rotation:not(.paused) .play { display: none; }
-  .rotation:hover { color: var(--linen); }
-  .rotation svg { width: 22px; }
+  .rotation:hover { color: var(--rust); }
   .announcement { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 
   @media (max-width: 45rem) {
-    .wrap { min-height: clamp(34rem, 76svh, 51rem); align-items: end; padding-block: 12rem 6.5rem; }
-    .intro { margin: 0; }
-    .gallery::after { background: linear-gradient(transparent 20%, #17100680 58%, #171006ad); }
-    h1 { font-size: clamp(3.35rem, 13.6vw, 5.5rem); margin-block: 1rem 0; }
-    .label { font-size: .61rem; gap: .7rem; }
-    .label::before { width: 1.75rem; }
-    .controls:not([hidden]) { inset-inline-start: 0; bottom: 1.3rem; gap: .5rem; }
-    .dots button { width: clamp(1.5rem, 8vw, 2.25rem); }
+    .wrap { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+    .intro, .actions { margin: 0; }
+    .label { justify-content: center; font-size: .63rem; }
+    .label::before { display: none; }
+    h1 { font-size: clamp(2.2rem, 10.6vw, 4rem); margin: .65rem 0 .35rem; }
+    br { display: none; }
+    .frame { width: 100%; height: min(117vw, 55svh); min-height: 0; }
+    .actions { display: grid; justify-items: center; gap: .35rem; padding: 0; min-height: 5.5rem; }
+    .controls { margin: 0; gap: .15rem; }
+    button { width: 1.8rem; }
   }
 </style>
