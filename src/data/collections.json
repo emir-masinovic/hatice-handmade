@@ -1,0 +1,70 @@
+{
+  "title": "Collections",
+  "description": "A garment lookbook exploring silhouette, fabric and the details of handwork.",
+  "eyebrow": "The lookbook",
+  "introduction": "A closer look at the cloth, the cut and the stitches that bring them together.",
+  "indexLabel": "Skip to a piece",
+  "contactLink": "Ask about a piece",
+  "pieces": [
+    {
+      "id": "meadow",
+      "name": "Meadow Jacket",
+      "material": "Handwoven linen",
+      "detail": "A band of rust diamonds runs from shoulder to shoulder. The pattern turns at the sleeves and follows the arm down to a short, loose fringe.",
+      "featured": true,
+      "portrait": {
+        "src": "https://ik.imagekit.io/haticehandmade/samples/jacket.png",
+        "width": 1122,
+        "height": 1402,
+        "alt": "Rust diamonds woven across the back of a cream jacket with fringed sleeves."
+      },
+      "cover": {
+        "src": "https://ik.imagekit.io/haticehandmade/samples/hills.png",
+        "width": 1860,
+        "height": 846,
+        "alt": "A model in a patterned cream jacket and rust skirt faces the hills at sunset.",
+        "focus": "77% 18%"
+      }
+    },
+    {
+      "id": "clay",
+      "name": "Clay Dress",
+      "material": "Embroidered linen",
+      "detail": "Narrow pleats open into a full skirt. The sleeves gather into close cuffs, each edged with a fine band of cream embroidery.",
+      "featured": true,
+      "portrait": {
+        "src": "https://ik.imagekit.io/haticehandmade/samples/dress.png",
+        "width": 1122,
+        "height": 1402,
+        "alt": "Fine pleats and embroidered cuffs on a full terracotta dress."
+      },
+      "cover": {
+        "src": "https://ik.imagekit.io/haticehandmade/samples/dress-wide.png",
+        "width": 1860,
+        "height": 846,
+        "alt": "A terracotta skirt fans out as the wearer walks past a sunlit plaster wall.",
+        "focus": "79% 12%"
+      }
+    },
+    {
+      "id": "dusk",
+      "name": "Dusk Waistcoat",
+      "material": "Handwoven cotton",
+      "detail": "Pale stitches pick out the edges of the indigo cloth. Two pairs of soft ties draw the front together over a loose blouse.",
+      "featured": true,
+      "portrait": {
+        "src": "https://ik.imagekit.io/haticehandmade/samples/vest.png",
+        "width": 1122,
+        "height": 1402,
+        "alt": "Indigo waistcoat with a cream running stitch and two bows over a gathered blouse."
+      },
+      "cover": {
+        "src": "https://ik.imagekit.io/haticehandmade/samples/vest-wide.png",
+        "width": 1862,
+        "height": 845,
+        "alt": "A model adjusts the waistcoat’s lower tie in a field of dry grass.",
+        "focus": "79% 45%"
+      }
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import ResponsiveImage from '../components/images/ResponsiveImage.astro';
+import IconInstagram from '../components/IconInstagram.astro';
+import IconArrow from '../components/IconArrow.astro';
+import contact from '../data/contact.json';
+import site from '../data/site.json';
+---
+
+<SiteLayout title={contact.title} description={contact.description} photo={contact.image}>
+  <div class="wrap story">
+    <div class="story-copy">
+      <p class="label">{contact.label}</p>
+      <h1>{contact.heading}</h1>
+      <p>{contact.intro}</p>
+      <dl>
+        <div>
+          <dt>{contact.emailLabel}</dt>
+          <dd>
+            {site.email ? <a href={`mailto:${site.email}`}>{site.email}<IconArrow /></a> : contact.pendingEmail}
+          </dd>
+        </div>
+        <div id="instagram">
+          <dt><IconInstagram />{site.instagramLabel}</dt>
+          <dd>
+            {site.instagram ? (
+              <a href={`https://www.instagram.com/${site.instagram}/`}>@{site.instagram}<IconArrow /></a>
+            ) : (
+              <>{contact.pendingInstagram}<a href="https://www.instagram.com/">{contact.instagramHome}<IconArrow /></a></>
+            )}
+          </dd>
+        </div>
+      </dl>
+    </div>
+    <div class="story-photo">
+      <ResponsiveImage photo={contact.image} sizes="(max-width: 720px) 88vw, 40vw" priority />
+    </div>
+  </div>
+</SiteLayout>
+
+<style>
+  dl { margin-block: 2.5rem 0; }
+  dl div { padding-block: 1.4rem; border-top: 1px solid var(--rule); }
+  dt, a { display: flex; align-items: center; gap: .65rem; }
+  dt { font-size: 1.5rem; font-family: var(--serif); }
+  dd { margin: .45rem 0 0; color: var(--muted); font-size: .95rem; overflow-wrap: anywhere; }
+  a { justify-content: space-between; color: var(--rust); min-height: 44px; }
+  a:hover { text-decoration: underline; text-underline-offset: .35rem; }
+  a :global(svg) { transform: rotate(-45deg); flex-shrink: 0; }
+</style>

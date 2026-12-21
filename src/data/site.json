@@ -1,0 +1,16 @@
+{
+  "name": "Hatice",
+  "subtitle": "Handmade",
+  "url": "",
+  "email": "",
+  "instagram": "",
+  "instagramLabel": "Instagram",
+  "navigation": {
+    "home": "Home",
+    "collections": "Collections",
+    "about": "About",
+    "contact": "Contact"
+  },
+  "skip": "Skip to content",
+  "previewNote": "Preview only. Images are AI-generated. Garment names, fabrics and designs are illustrative."
+}

@@ -1,0 +1,20 @@
+{
+  "title": "About Hatice",
+  "description": "Meet Hatice, an independent maker who weaves and sews garments by hand.",
+  "label": "The maker",
+  "intro": "Hatice is an independent textile artisan. She weaves cloth and sews garments by hand.",
+  "text": "Her work invites two ways of looking. Step back to see how a sleeve hangs or a skirt moves. Come closer and the individual threads come into view.",
+  "image": {
+    "src": "https://ik.imagekit.io/haticehandmade/samples/atelier.png",
+    "width": 1122,
+    "height": 1402,
+    "alt": "Hands guiding a line of rust thread through loosely woven fabric in window light."
+  },
+  "craftLabel": "Inside the atelier",
+  "craftTitle": "From thread to cloth",
+  "craft": [
+    "At the loom, each pass of the thread changes the feel of a fabric. Leave a little space between the threads and light passes through. Bring them closer together and the cloth holds its shape.",
+    "At the sewing table, a line of stitches can disappear into a folded hem or trace the edge of a garment in a contrasting colour."
+  ],
+  "link": "Explore the lookbook"
+}

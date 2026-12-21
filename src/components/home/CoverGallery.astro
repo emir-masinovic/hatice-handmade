@@ -1,0 +1,230 @@
+---
+import ResponsiveImage from '../images/ResponsiveImage.astro';
+import home from '../../data/home.json';
+import { slides } from '../../data/lookbook';
+
+// Include the full landscape width behind tall crops.
+const coverSizes = '(max-width: 720px) clamp(1200px, 167svh, 1800px), max(100vw, clamp(1232px, 163svh, 128vw))';
+---
+
+<section class="gallery" aria-label={home.gallery}>
+  {slides.map(({ cover, name }, index) => (
+    <div class="slide" hidden={index !== 0} data-name={name}>
+      {index === 0 ? (
+        <ResponsiveImage photo={cover} sizes={coverSizes} priority />
+      ) : (
+        <template><ResponsiveImage photo={cover} sizes={coverSizes} /></template>
+      )}
+    </div>
+  ))}
+  <div class="wrap">
+    <div class="intro">
+      <p class="label">{home.eyebrow}</p>
+      <h1>{home.headline}<br /><em>{home.emphasis}</em></h1>
+    </div>
+    {slides.length > 1 && (
+      <div class="controls" hidden>
+        <button class="rotation" type="button" data-pause={home.pause} data-resume={home.resume} aria-label={home.pause}>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
+            <path class="pause" d="M3 2h3v12H3zm7 0h3v12h-3z" />
+            <path class="play" d="M4 1v14l10-7z" />
+          </svg>
+        </button>
+        <div class="dots">
+          {slides.map(({ name }, index) => (
+            <button type="button" aria-label={name} aria-current={index === 0 ? 'true' : undefined}></button>
+          ))}
+        </div>
+        <span class="announcement" aria-live="polite" aria-atomic="true"></span>
+      </div>
+    )}
+  </div>
+</section>
+
+<script>
+  const gallery = document.querySelector<HTMLElement>('.gallery')!;
+  const controls = gallery.querySelector<HTMLElement>('.controls');
+  if (controls) {
+    const slides = gallery.querySelectorAll<HTMLElement>('.slide');
+    const dots = controls.querySelectorAll<HTMLButtonElement>('.dots button');
+    const rotation = controls.querySelector<HTMLButtonElement>('.rotation')!;
+    const announcement = controls.querySelector('.announcement')!;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let paused = motion.matches;
+    let hovering = false;
+    let focused = false;
+    let timer: number | undefined;
+    let index = 0;
+    let request = 0;
+    let fading: Animation | undefined;
+
+    function schedule() {
+      clearTimeout(timer);
+      rotation.classList.toggle('paused', paused);
+      rotation.ariaLabel = paused ? rotation.dataset.resume! : rotation.dataset.pause!;
+      if (!paused && !hovering && !focused && !document.hidden) {
+        timer = window.setTimeout(() => show(index + 1, false), 10000);
+      }
+    }
+
+    async function show(target: number, manual = true) {
+      clearTimeout(timer);
+      const next = target % slides.length;
+      const token = ++request;
+      if (next === index) {
+        schedule();
+        return;
+      }
+      const slide = slides[next];
+      const template = slide.querySelector('template');
+      if (template) template.replaceWith(template.content);
+      const image = slide.querySelector('img')!;
+      image.loading = 'eager';
+      try {
+        await image.decode();
+        // Finish the current blend before responding to rapid selections.
+        if (fading) await fading.finished;
+      } catch {
+        if (token === request) schedule();
+        return;
+      }
+      if (token !== request) return;
+      if (!manual && (paused || hovering || focused || document.hidden)) return;
+      const outgoing = slides[index];
+      outgoing.setAttribute('aria-hidden', 'true');
+      dots[index].removeAttribute('aria-current');
+      index = next;
+      slide.hidden = false;
+      slide.removeAttribute('aria-hidden');
+      dots[index].setAttribute('aria-current', 'true');
+      if (manual) announcement.textContent = slide.dataset.name!;
+      schedule();
+
+      // Fade over an opaque image so the gallery background never shows through.
+      if (!motion.matches) {
+        fading = outgoing.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: 600, easing: 'ease-in-out', fill: 'forwards',
+        });
+        await fading.finished;
+        outgoing.hidden = true;
+        fading.cancel();
+        fading = undefined;
+      } else {
+        outgoing.hidden = true;
+      }
+    }
+
+    dots.forEach((dot, i) => dot.addEventListener('click', () => show(i)));
+    rotation.addEventListener('click', () => {
+      paused = !paused;
+      if (!paused) focused = hovering = false;
+      schedule();
+    });
+    gallery.addEventListener('pointerenter', event => {
+      hovering = event.pointerType === 'mouse';
+      schedule();
+    });
+    gallery.addEventListener('pointerleave', () => { hovering = false; schedule(); });
+    gallery.addEventListener('focusin', () => { focused = true; schedule(); });
+    gallery.addEventListener('focusout', () => { focused = false; schedule(); });
+    motion.addEventListener('change', () => {
+      if (motion.matches) {
+        paused = true;
+        fading?.finish();
+      }
+      schedule();
+    });
+    document.addEventListener('visibilitychange', schedule);
+    controls.hidden = false;
+    schedule();
+  }
+</script>
+
+<style>
+  .gallery {
+    position: relative;
+    isolation: isolate;
+    background: #3c3227;
+    color: #fffbf2;
+  }
+  .slide, .gallery::after {
+    position: absolute;
+    inset: 0;
+    z-index: -3;
+  }
+  .slide[aria-hidden="true"] { z-index: -2; }
+  .gallery::after {
+    content: '';
+    z-index: -1;
+    background: linear-gradient(90deg, #17130b59, transparent 68%),
+                linear-gradient(transparent 68%, #170d025c);
+  }
+  .wrap {
+    min-height: clamp(35rem, 74svh, 58vw);
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding-block: 5rem 7rem;
+  }
+  .intro { margin-left: 2%; }
+  .label {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    color: inherit;
+    letter-spacing: .23em;
+  }
+  .label::before { content: ''; width: 2.75rem; height: 1px; background: currentColor; }
+  h1 {
+    margin: 1.6rem 0 0 -.04em;
+    font-size: clamp(4.4rem, 7.6vw, 9rem);
+    line-height: .96;
+    letter-spacing: -.045em;
+  }
+  em { font-weight: 400; }
+  .controls:not([hidden]) {
+    position: absolute;
+    bottom: 2rem;
+    inset-inline: 2% 0;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+  }
+  .dots { display: flex; }
+  button {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    transition: color .25s;
+    width: 2.25rem;
+    height: 2.75rem;
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+  .dots button::before {
+    content: '';
+    width: .55rem;
+    height: .55rem;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    box-shadow: 0 0 3px #30292099;
+  }
+  .dots [aria-current]::before { background: currentColor; transform: scale(1.3); }
+  .dots button:hover::before { border-width: 2px; }
+  .rotation.paused .pause, .rotation:not(.paused) .play { display: none; }
+  .rotation:hover { color: var(--linen); }
+  .rotation svg { width: 22px; }
+  .announcement { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+
+  @media (max-width: 45rem) {
+    .wrap { min-height: clamp(34rem, 76svh, 51rem); align-items: end; padding-block: 12rem 6.5rem; }
+    .intro { margin: 0; }
+    .gallery::after { background: linear-gradient(transparent 20%, #17100680 58%, #171006ad); }
+    h1 { font-size: clamp(3.35rem, 13.6vw, 5.5rem); margin-block: 1rem 0; }
+    .label { font-size: .61rem; gap: .7rem; }
+    .label::before { width: 1.75rem; }
+    .controls:not([hidden]) { inset-inline-start: 0; bottom: 1.3rem; gap: .5rem; }
+    .dots button { width: clamp(1.5rem, 8vw, 2.25rem); }
+  }
+</style>

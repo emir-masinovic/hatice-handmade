@@ -1,0 +1,17 @@
+{
+  "title": "Contact",
+  "description": "Contact Hatice about the garments, materials and techniques in the lookbook.",
+  "label": "Contact the atelier",
+  "heading": "Get in touch",
+  "intro": "Curious about a fabric or a particular stitch? If a piece caught your eye, include its name when you write to Hatice.",
+  "emailLabel": "Email",
+  "pendingEmail": "Address coming soon",
+  "pendingInstagram": "Profile coming soon",
+  "instagramHome": "Open Instagram",
+  "image": {
+    "src": "https://ik.imagekit.io/haticehandmade/samples/cloth.png",
+    "width": 1122,
+    "height": 1402,
+    "alt": "Fringed linen, embroidered fabric, a spool of thread and brass scissors on a wooden table."
+  }
+}
