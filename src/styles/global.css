@@ -302,8 +302,12 @@ p {
 }
 
 @keyframes banner-drift {
-  from { translate: 0 -16%; }
-  to { translate: 0 16%; }
+  from {
+    transform: translateY(-18%);
+  }
+  to {
+    transform: translateY(18%);
+  }
 }
 
 @keyframes needle-stitch {

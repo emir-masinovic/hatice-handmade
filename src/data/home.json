@@ -16,7 +16,7 @@
   "selection": "Selected pieces",
   "viewAll": "View all collections",
   "parallaxBanner": {
-    "enabled": false,
+    "enabled": true,
     "image": "tan-openwork-bag-handle-detail.jpeg",
     "localPreview": "knitting",
     "previewImages": {

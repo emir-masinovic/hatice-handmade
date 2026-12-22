@@ -14,7 +14,7 @@
   },
   "progressivePhotos": false,
   "prefetchCollections": false,
-  "heirloomMotion": true,
+  "heirloomMotion": false,
   "pageTransition": "fade",
   "url": "https://hatice-handmade.pages.dev/",
   "email": "",

@@ -22,12 +22,14 @@ function previewUrl(source: string, width: number) {
 {enabled && (
   <div class="parallax" data-preview={preview ? localPreview : undefined}
     style={preview ? { '--banner-tint': previewTint.color, '--banner-tint-opacity': previewTint.opacity } : undefined}>
-    {preview ? (
-      <img src={previewUrl(preview.url, 1200)}
-        srcset={[640, 1200, 1920].map(width => `${previewUrl(preview.url, width)} ${width}w`).join(', ')}
-        sizes="100vw" width={preview.width} height={preview.height}
-        alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
-    ) : banner && <ResponsiveImage photo={banner} sizes="100vw" decorative />}
+    <div class="parallax-image">
+      {preview ? (
+        <img src={previewUrl(preview.url, 1200)}
+          srcset={[640, 1200, 1920].map(width => `${previewUrl(preview.url, width)} ${width}w`).join(', ')}
+          sizes="100vw" width={preview.width} height={preview.height}
+          alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+      ) : banner && <ResponsiveImage photo={banner} sizes="100vw" decorative />}
+    </div>
   </div>
 )}
 
@@ -46,7 +48,9 @@ function previewUrl(source: string, width: number) {
     }
   }
 
-  .parallax[data-preview] {
+  .parallax-image { position: relative; height: 100%; }
+
+  .parallax[data-preview] .parallax-image {
     isolation: isolate;
     :global(img) { filter: grayscale(1); }
 
@@ -64,13 +68,15 @@ function previewUrl(source: string, width: number) {
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       .parallax {
-        --banner-overscan: 28%;
         view-timeline-name: --banner;
 
-        :global(img) {
+        .parallax-image {
+          --banner-overscan: 30%;
           position: absolute;
+          inset-inline: 0;
           inset-block-start: calc(-1 * var(--banner-overscan));
           height: calc(100% + 2 * var(--banner-overscan));
+          will-change: transform;
           animation-name: banner-drift;
           animation-timing-function: linear;
           animation-fill-mode: both;
