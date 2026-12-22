@@ -1,7 +1,7 @@
 {
   "name": "Loomora",
   "subtitle": "Craftt",
-  "logoVariant": "heirloom",
+  "logoVariant": "selvedge",
   "_availableLogoVariants": ["heirloom", "selvedge", "lattice"],
   "imageReveal": "fly-in",
   "imageHover": "draw",

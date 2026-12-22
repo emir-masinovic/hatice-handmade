@@ -4,14 +4,18 @@ import IconArrow from '../components/IconArrow.astro';
 import ResponsiveImage from '../components/images/ResponsiveImage.astro';
 import { collectionPrimarySizes, imageKitUrl, type Photo } from '../components/images/photos';
 import PhotoViewer from '../components/collections/PhotoViewer.astro';
-import lookbook from '../data/lookbook';
+import lookbook, { aboutPhoto } from '../data/lookbook';
 
-const { pieces, viewer } = lookbook;
+const { pieces, viewer, editorialBanner } = lookbook;
+if (editorialBanner.enabled && !pieces.slice(0, -1).some(piece => piece.id === editorialBanner.afterPiece)) {
+  throw new Error('Set editorialBanner.afterPiece to the ID of a product followed by another product.');
+}
+const bannerPhoto = editorialBanner.enabled ? aboutPhoto(editorialBanner.image) : undefined;
 const fullView = (photo: Photo) => imageKitUrl(photo.src, Math.min(photo.width, 2400));
+const thumbnailSizes = '(min-width: 60rem) min(22vw, 17rem), (min-width: 36rem) 29vw, 43vw';
 ---
 
 <SiteLayout title={lookbook.title} description={lookbook.description} photo={pieces[0].primary}>
-
   <header class="collections-header">
     <div class="wrap">
       <h1>{lookbook.title}</h1>
@@ -21,42 +25,53 @@ const fullView = (photo: Photo) => imageKitUrl(photo.src, Math.min(photo.width, 
     </div>
   </header>
 
-  <div class="wrap">
-    {pieces.map((piece, index) => (
-      <article id={piece.id} style={{ '--ratio': piece.primary.width / piece.primary.height }}>
+  {pieces.map((piece, index) => (
+    <>
+      <article class="wrap product" id={piece.id}>
         <h2>{piece.name}</h2>
-        <a class="scene" data-photo={piece.primary.view} href={fullView(piece.primary)} data-photo-link
-           aria-label={`${viewer.open} ${piece.name} — ${piece.primary.view}`}>
-          <div data-photo-edge>
-            <ResponsiveImage photo={piece.primary} priority={index === 0} reveal sizes={collectionPrimarySizes(piece.primary)} />
-          </div>
-        </a>
-        <div class="caption">
-          {piece.supporting.length > 0 && (
-            <div class="details">
-              {piece.supporting.map(photo => (
-                <a data-photo={photo.view} href={fullView(photo)} class:list={{ wide: photo.width > photo.height }} data-photo-link
-                   aria-label={`${viewer.open} ${piece.name} — ${photo.view}`}>
-                  <div class="thumbnail" data-photo-edge>
-                    <ResponsiveImage photo={photo} reveal sizes={piece.supporting.length === 1
-                      ? '(min-width: 48.0625rem) 14rem, 11rem'
-                      : photo.width > photo.height
-                        ? '(min-width: 48.0625rem) min(42vw, 29rem), min(88vw, 25rem)'
-                        : '(min-width: 48.0625rem) min(21vw, 14rem), min(43vw, 12rem)'} />
-                  </div>
-                  {photo.view}
-                </a>
-              ))}
+        <div class:list={['composition', { reverse: index % 2 === 1 }]}>
+          <a class="scene" data-photo={piece.primary.view} href={fullView(piece.primary)} data-photo-link
+             style={{ '--ratio': piece.primary.width / piece.primary.height }}
+             aria-label={`${viewer.open} ${piece.name} — ${piece.primary.view}`}>
+            <div data-photo-edge>
+              <ResponsiveImage photo={piece.primary} priority={index === 0} reveal sizes={collectionPrimarySizes(piece.primary)} />
             </div>
-          )}
-          {piece.material && <p class="label">{piece.material}</p>}
-          {piece.detail && <p>{piece.detail}</p>}
+          </a>
+          <div class="editorial">
+            <h3>{piece.editorial.headline} <em>{piece.editorial.emphasis}</em></h3>
+            <p>{piece.editorial.description}</p>
+            {piece.material && <p class="label">{piece.material}</p>}
+            {piece.detail && <p>{piece.detail}</p>}
+          </div>
         </div>
+        {piece.supporting.length > 0 && (
+          <ul class="details" role="list">
+            {piece.supporting.map(photo => (
+              <li>
+                <a data-photo={photo.view} href={fullView(photo)} data-photo-link
+                   aria-label={`${viewer.open} ${piece.name} — ${photo.view}`}>
+                  <figure>
+                    <div class="thumbnail" data-photo-edge>
+                      <ResponsiveImage photo={photo} reveal sizes={thumbnailSizes} />
+                    </div>
+                    <figcaption>{photo.view}</figcaption>
+                  </figure>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
       </article>
-    ))}
-    <div class="contact">
-      <a href="/contact/" class="text-link">{lookbook.contactLink}<IconArrow /></a>
-    </div>
+      {bannerPhoto && piece.id === editorialBanner.afterPiece && (
+        <aside class="interlude" style={{ '--interlude-overlay': editorialBanner.overlay }}>
+          <ResponsiveImage photo={bannerPhoto} sizes="100vw" decorative />
+          <p>{editorialBanner.headline} <em>{editorialBanner.emphasis}</em></p>
+        </aside>
+      )}
+    </>
+  ))}
+  <div class="wrap contact">
+    <a href="/contact/" class="text-link">{lookbook.contactLink}<IconArrow /></a>
   </div>
   <PhotoViewer />
 </SiteLayout>
@@ -86,78 +101,124 @@ const fullView = (photo: Photo) => imageKitUrl(photo.src, Math.min(photo.width, 
       text-underline-offset: .4rem;
     }
   }
-  article {
+  .product {
     border-top: 1px solid var(--rule);
-    padding-block: clamp(2rem, 4.5vw, 5rem);
-    display: grid;
-    grid-template-columns: minmax(0, var(--photo-max));
-    gap: clamp(1.25rem, 2vw, 2rem) clamp(1.5rem, 4vw, 4rem);
-    justify-content: center;
-    align-items: start;
+    padding-block: clamp(2.75rem, 6vw, 7rem);
   }
-  article:first-of-type { border-top-color: transparent; padding-top: clamp(1.25rem, 2vw, 2rem); }
+  .product:first-of-type { border-top: 0; }
+  h2 {
+    margin-bottom: clamp(1.75rem, 4vw, 4rem);
+    text-align: center;
+    font-size: clamp(2.15rem, 4.1vw, 4.5rem);
+    text-wrap: balance;
+  }
+  .composition {
+    display: grid;
+    justify-items: center;
+    align-items: center;
+    gap: clamp(1.5rem, 3vw, 3rem);
+    max-width: 68rem;
+    margin-inline: auto;
+  }
   [data-photo] {
     display: block;
     min-width: 0;
     cursor: zoom-in;
+  }
+  .scene {
+    position: relative;
+    width: min(100%, var(--photo-max), calc(32rem * var(--ratio)));
   }
   .scene::after {
     content: '+';
     position: absolute;
     right: .85rem;
     bottom: .85rem;
-    width: 2.25rem;
+    width: 2rem;
     border-radius: 50%;
-    font: 1.4rem/2.25rem var(--sans);
+    font: 1.25rem/2rem var(--sans);
     text-align: center;
     background: var(--paper);
   }
   .scene:is(:hover, :focus-visible)::after { color: var(--paper); background: var(--ink); }
-  .scene {
-    position: relative;
-    width: 100%;
-    max-width: calc(32rem * var(--ratio));
-    justify-self: center;
-    aspect-ratio: var(--ratio);
+  .editorial {
+    max-width: 28rem;
+    display: grid;
+    gap: var(--space-medium);
   }
-  .caption { min-width: 0; }
-  h2 {
-    grid-column: 1 / -1;
-    text-align: center;
-    font-size: clamp(2.15rem, 4.1vw, 4.5rem);
+  .editorial h3 {
+    font-size: clamp(1.9rem, 3.4vw, 3.75rem);
     text-wrap: balance;
   }
-  .caption p { margin-top: .75rem; }
-  .caption p:not(.label) { color: var(--muted); }
+  .editorial p:not(.label) { color: var(--muted); }
+  em { color: var(--rust); }
   .details {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-small);
+    --columns: 2;
+    --gallery-gap: var(--space-small);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--gallery-gap);
+    max-width: 68rem;
+    margin: clamp(1.5rem, 4vw, 3.5rem) auto 0;
+    padding: 0;
+    list-style: none;
     color: var(--muted);
     font-size: .8rem;
     line-height: 1.4;
+
+    li {
+      flex: 0 0 calc((100% + var(--gallery-gap)) / var(--columns) - var(--gallery-gap));
+      min-width: 0;
+    }
   }
-  .details:has(> .wide):has(> a:nth-child(4)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .details .wide { grid-column: 1 / -1; }
-  .details a:only-child {
-    grid-column: 1 / -1;
-    width: min(65%, 11rem);
-    justify-self: center;
-  }
-  .thumbnail { margin-bottom: .45rem; }
+  .thumbnail { aspect-ratio: 4 / 3; }
+  .thumbnail :global(img) { height: 100%; object-fit: cover; }
+  figcaption { margin-top: .45rem; }
   .details a:is(:hover, :focus-visible) { color: var(--rust); }
+  .interlude {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    min-height: clamp(15rem, 34vw, 31rem);
+    padding: var(--gutter);
+    background: var(--linen);
+
+    :global(img), &::after {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+    }
+    :global(img) { height: 100%; object-fit: cover; }
+    &::after {
+      content: '';
+      background: var(--ink);
+      opacity: var(--interlude-overlay);
+    }
+    p {
+      padding: .75em 1em;
+      background: var(--paper);
+      font: clamp(1.65rem, 4vw, 3.75rem)/1.15 var(--serif);
+      text-align: center;
+    }
+  }
   .contact { text-align: center; padding-bottom: var(--section); }
+
+  @media (min-width: 36rem) {
+    .details { --columns: 3; }
+  }
   @media (min-width: 48.0625rem) {
     nav { gap: .2rem 3rem; }
     nav a { font-size: var(--text-secondary); }
-    article {
-      grid-template-columns: minmax(0, calc(42rem * var(--ratio))) minmax(0, var(--details-width, 29rem));
+    .composition { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .composition.reverse {
+      .scene { grid-area: 1 / 2; }
+      .editorial { grid-area: 1 / 1; }
     }
-    article:has(.details a:only-child) { --details-width: 14rem; }
-    .scene { max-width: none; }
-    .details a:only-child { width: 100%; }
+    .scene { width: min(100%, calc(42rem * var(--ratio))); }
   }
-  @media (min-width: 60.0625rem) {
-    .details { gap: 1rem; }
+  @media (min-width: 60rem) {
+    .details { --columns: 4; --gallery-gap: 1rem; }
   }
 </style>

@@ -3,6 +3,14 @@
   "description": "Explore Hatice’s handcrafted bags and sleeveless top through photographs of the patterns, handles, linings and finishes.",
   "indexLabel": "Skip to a piece",
   "contactLink": "Get in touch",
+  "editorialBanner": {
+    "enabled": false,
+    "afterPiece": "square-motif-sleeveless-top",
+    "image": "tan-openwork-bag-handle-detail.jpeg",
+    "headline": "A closer",
+    "emphasis": "look.",
+    "overlay": 0.2
+  },
   "viewer": {
     "open": "Enlarge",
     "previous": "Previous photograph",
@@ -15,6 +23,11 @@
       "id": "tan-openwork-bag",
       "name": "Natural Crochet Tote",
       "featured": true,
+      "editorial": {
+        "headline": "Open stitches,",
+        "emphasis": "rounded handles.",
+        "description": "Dark beads trace the curve of the handles above the tote’s openwork surface. The inside view reveals a pale lining and a small pocket."
+      },
       "primary": {
         "view": "Front",
         "src": "https://ik.imagekit.io/haticehandmade/collections/tan-openwork-bag/tan-openwork-bag-front.jpeg",
@@ -50,6 +63,11 @@
       "id": "square-motif-sleeveless-top",
       "name": "Mosaic Top",
       "featured": true,
+      "editorial": {
+        "headline": "A rhythm of",
+        "emphasis": "squares.",
+        "description": "Ochre and brown motifs repeat across a cream ground. The side view shows how the squares meet the ribbed neckline and arm opening."
+      },
       "primary": {
         "view": "Angled view",
         "src": "https://ik.imagekit.io/haticehandmade/collections/square-motif-sleeveless-top/square-motif-sleeveless-top-angled.jpeg",
@@ -71,6 +89,11 @@
       "id": "cream-floral-openwork-bag",
       "name": "Floral Clasp Bag",
       "featured": true,
+      "editorial": {
+        "headline": "Flowers in",
+        "emphasis": "relief.",
+        "description": "Raised flowers frame the front of the bag beneath a pale clasp. The chain and open frame come into view from the side."
+      },
       "primary": {
         "view": "Angled view",
         "src": "https://ik.imagekit.io/haticehandmade/collections/cream-floral-openwork-bag/cream-floral-openwork-bag-angled.jpeg",
@@ -113,6 +136,11 @@
       "id": "black-ribbed-bag",
       "name": "Noir Bag",
       "featured": false,
+      "editorial": {
+        "headline": "Dark ribs,",
+        "emphasis": "warm curves.",
+        "description": "Diagonal ribs cross the black surface beneath curved amber-coloured handles. A closer view picks out the chain, clasp and small feet."
+      },
       "primary": {
         "view": "Front",
         "src": "https://ik.imagekit.io/haticehandmade/collections/black-ribbed-bag/black-ribbed-bag-front.jpeg",
@@ -148,6 +176,11 @@
       "id": "cream-ribbed-bag",
       "name": "Cream Ribbed Bag",
       "featured": false,
+      "editorial": {
+        "headline": "Cream ribs,",
+        "emphasis": "round beads.",
+        "description": "A strand of round beads rests against the ribbed front. The side and interior views show the depth of the bag and its round fastening."
+      },
       "primary": {
         "view": "Angled view",
         "src": "https://ik.imagekit.io/haticehandmade/collections/cream-ribbed-bag/cream-ribbed-bag-angled.jpeg",

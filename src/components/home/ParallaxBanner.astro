@@ -35,9 +35,11 @@ function previewUrl(source: string, width: number) {
 
 <style>
   .parallax {
+    --banner-base-height: clamp(15rem, 50vw, 36rem);
+    --banner-extra-view: 0rem;
     position: relative;
     overflow: clip;
-    height: clamp(15rem, 50vw, 36rem);
+    height: calc(var(--banner-base-height) + var(--banner-extra-view));
     background: var(--linen);
 
     :global(img) {
@@ -65,13 +67,17 @@ function previewUrl(source: string, width: number) {
     }
   }
 
+  @media (min-width: 68.75rem) {
+    .parallax { --banner-extra-view: 2rem; }
+  }
+
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       .parallax {
         view-timeline-name: --banner;
 
         .parallax-image {
-          --banner-overscan: 30%;
+          --banner-overscan: calc(var(--banner-base-height) * .3);
           position: absolute;
           inset-inline: 0;
           inset-block-start: calc(-1 * var(--banner-overscan));
@@ -83,7 +89,16 @@ function previewUrl(source: string, width: number) {
           animation-timeline: --banner;
         }
       }
+
+      @media (min-width: 68.75rem) {
+        .parallax .parallax-image { animation-name: banner-desktop-drift; }
+      }
     }
   }
 
+  @keyframes banner-desktop-drift {
+    /* Match the original 18% travel on a layer 160% of the original height. */
+    from { transform: translateY(calc(var(--banner-base-height) * -.288)); }
+    to { transform: translateY(calc(var(--banner-base-height) * .288)); }
+  }
 </style>

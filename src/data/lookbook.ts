@@ -6,6 +6,7 @@ interface Piece {
   id: string;
   name: string;
   featured: boolean;
+  editorial: { headline: string; emphasis: string; description: string };
   material?: string;
   detail?: string;
   primary: Photo & { view: string };
@@ -34,6 +35,11 @@ for (const [index, piece] of pieces.entries()) {
   ids.add(piece.id);
   if (typeof piece.featured !== 'boolean') {
     throw new Error(`${entry}: featured must be true or false without quotes.`);
+  }
+  for (const field of ['headline', 'emphasis', 'description'] as const) {
+    if (typeof piece.editorial?.[field] !== 'string' || !piece.editorial[field].trim()) {
+      throw new Error(`${entry}: provide text for editorial.${field}.`);
+    }
   }
   for (const field of ['name', 'material', 'detail'] as const) {
     const value = piece[field];
