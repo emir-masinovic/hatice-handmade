@@ -23,8 +23,8 @@ Open the local address printed by Astro, normally [localhost:4321](http://localh
 Edit [src/data](src/data) with double quotes and no trailing commas. Keep field names unchanged.
 
 - **site.json** controls navigation, contact details, the canonical `url` and the footer. Restart Astro after changing the URL. Set `showFooter` to show or hide the copyright and optional `previewNote`.
-- Choose `heirloom` (current), `selvedge` or `lattice` with `logoVariant`. Only the selected SVG from [src/assets/logos](src/assets/logos) appears in the HTML. Its lettering is part of the artwork.
-- Enter `instagram` without @. The navbar uses `site.json` → `instagramLabel`. The Contact page uses its own labels in **contact.json**. Leave `email` empty to display the non-clickable placeholder.
+- Choose `heirloom` (current), `selvedge` or `lattice` with `logoVariant`. The selection controls the inline navbar logo in [src/assets/logos](src/assets/logos) and the matching favicon in [public/favicon](public/favicon).
+- Enter `instagram` without @ for the Contact page. Edit service labels in **contact.json**. Leave `email` empty to display the non-clickable placeholder.
 - **collections.json** lists pieces in display order. Keep a unique, stable lowercase `id`, a `name`, a boolean `featured`, one `primary` photo and an ordered `supporting` array (possibly empty). Omit `material` and `detail` when unknown. Set `featured` to `true` for Selected pieces.
 - **home.json** sets the carousel order with a nonempty list of unique collection filenames. **about.json** supplies the photo for About and the Home introduction. Use a collection filename or a separate ImageKit photo object with `src`, `width`, `height` and `alt` in `image`.
 

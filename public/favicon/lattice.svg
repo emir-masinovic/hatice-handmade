@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 3 192 192">
+  <rect x="4" y="3" width="192" height="192" rx="24" fill="#faf8f2"/>
+  <g>
+    <path fill="none" stroke="#914327" stroke-width="10" stroke-linecap="butt" stroke-linejoin="round" d="M84 32L56 60M40 76L16 100L84 168M84 64L48 100L56 108M72 124L84 136"/>
+    <path fill="none" stroke="#302920" stroke-width="9" stroke-linecap="butt" stroke-linejoin="round" d="M24 44L56 76M24 156L40 140M56 124L84 96"/>
+    <g transform="translate(200 0) scale(-1 1)">
+      <path fill="none" stroke="#914327" stroke-width="10" stroke-linecap="butt" stroke-linejoin="round" d="M84 32L56 60M40 76L16 100L84 168M84 64L48 100L56 108M72 124L84 136"/>
+      <path fill="none" stroke="#302920" stroke-width="9" stroke-linecap="butt" stroke-linejoin="round" d="M24 44L56 76M24 156L40 140M56 124L84 96"/>
+    </g>
+    <g transform="translate(100 9) rotate(0) scale(1.125 1.01667)">
+      <path fill="#302920" fill-rule="evenodd" d="M0 0Q9 0 8 16L4 111Q3 155 0 180Q-3 155 -4 111L-8 16Q-9 0 0 0ZM0 7C-5 7 -3 33 0 37C3 33 5 7 0 7Z"/>
+    </g>
+    <path fill="none" stroke="#302920" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M100 31C80 9 42 9 43 44M100 31C120 9 158 9 157 44"/>
+  </g>
+</svg>

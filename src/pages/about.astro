@@ -10,11 +10,11 @@ const photo = aboutPhoto(about.image);
 
 <SiteLayout title={about.title} description={about.description} photo={photo}>
   <section class="wrap story">
+    <h1 class="story-heading">{about.title}</h1>
     <div class="story-photo">
-      <ResponsiveImage photo={photo} sizes="(max-width: 720px) min(88vw, 400px), min(40vw, 480px)" priority />
+      <ResponsiveImage photo={photo} sizes="(max-width: 48rem) min(88vw, 400px), min(40vw, 480px)" priority />
     </div>
     <div class="story-copy">
-      <h1>{about.title}</h1>
       {about.paragraphs.map((paragraph, index) => <p class:list={{ lead: index === 0 }}>{paragraph}</p>)}
       <a class="text-link" href="/collections/">{about.link}<IconArrow /></a>
     </div>

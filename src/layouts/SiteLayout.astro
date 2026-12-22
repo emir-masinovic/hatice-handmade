@@ -2,7 +2,6 @@
 import '../styles/global.css';
 import site from '../data/site.json';
 import IconLogo from '../components/IconLogo.astro';
-import IconInstagram from '../components/IconInstagram.astro';
 import { resolvePhoto, type Photo } from '../components/images/photos';
 
 interface Props {
@@ -17,7 +16,6 @@ if (typeof site.previewNote !== 'string' || typeof site.noindex !== 'boolean') {
   throw new Error('site.json needs a previewNote string and a boolean noindex setting.');
 }
 const brand = `${site.name} ${site.subtitle}`;
-const instagramHref = `https://www.instagram.com/${site.instagram}/`;
 const socialTitle = `${title} — ${brand}`;
 const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
 const shareUrl = photo && resolvePhoto(photo).atWidth(Math.min(photo.width, 1280));
@@ -38,7 +36,7 @@ const pageTitle = current && current.href !== '/' ? `${current.label} | ${brand}
     <meta name="description" content={description} />
     {site.noindex && <meta name="robots" content="noindex" />}
     {canonical && <link rel="canonical" href={canonical} />}
-    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <link rel="icon" href={`/favicon/${site.logoVariant}.svg`} type="image/svg+xml" sizes="any" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={brand} />
     <meta property="og:title" content={socialTitle} />
@@ -56,18 +54,18 @@ const pageTitle = current && current.href !== '/' ? `${current.label} | ${brand}
     <a href="#main" class="skip">{site.skip}</a>
     <header>
       <IconLogo />
-      <!-- Only the link in the current layout's reading order is visible and focusable. -->
-      <a class="instagram mobile" href={instagramHref} aria-label={site.instagramLabel}>
-        <IconInstagram /><span>{site.instagramLabel}</span>
-      </a>
-      <nav aria-label="Main">
-        {links.map(({ href, label }) => (
-          <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>{label}</a>
-        ))}
-      </nav>
-      <a class="instagram desktop" href={instagramHref} aria-label={site.instagramLabel}>
-        <IconInstagram /><span>{site.instagramLabel}</span>
-      </a>
+      <button class="menu-toggle" type="button" aria-label="Open navigation" aria-controls="main-navigation" aria-expanded="false">
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+      </button>
+      <div class="nav-panel">
+        <nav id="main-navigation" aria-label="Main">
+          {links.map(({ href, label }) => (
+            <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>{label}</a>
+          ))}
+        </nav>
+      </div>
     </header>
     <main id="main">
       <slot />
@@ -80,6 +78,43 @@ const pageTitle = current && current.href !== '/' ? `${current.label} | ${brand}
     )}
   </body>
 </html>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle')!;
+  const header = toggle.closest('header')!;
+  const navigation = document.querySelector<HTMLElement>('#main-navigation')!;
+  const mobile = matchMedia('(max-width: 50rem)');
+
+  function setOpen(open: boolean) {
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+    navigation.inert = mobile.matches && !open;
+  }
+
+  toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') === 'false'));
+  header.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || toggle.getAttribute('aria-expanded') !== 'true') return;
+    event.preventDefault();
+    toggle.focus();
+    setOpen(false);
+  });
+  header.addEventListener('click', event => {
+    if (event.target instanceof Element && event.target.closest('a')) setOpen(false);
+  });
+  header.addEventListener('focusout', event => {
+    if (event.relatedTarget instanceof Node && !header.contains(event.relatedTarget)) setOpen(false);
+  });
+  mobile.addEventListener('change', () => {
+    if (mobile.matches && navigation.contains(document.activeElement)) toggle.focus();
+    if (!mobile.matches && document.activeElement === toggle) {
+      navigation.querySelector<HTMLElement>('[aria-current]')?.focus();
+    }
+    setOpen(false);
+  });
+  window.addEventListener('pageshow', () => setOpen(false));
+  setOpen(false);
+  header.dataset.menuReady = '';
+</script>
 
 <style>
   .skip {
@@ -119,32 +154,78 @@ const pageTitle = current && current.href !== '/' ? `${current.label} | ${brand}
     transition: transform 250ms ease;
   }
   nav a:is(:hover, :focus-visible, [aria-current])::after { transform: scaleX(1); }
-  .instagram {
-    justify-self: end;
-    display: flex;
-    gap: .6rem;
-    align-items: center;
-    min-height: 44px;
-  }
-  .mobile { display: none; }
-  .instagram:hover, [aria-current] { color: var(--rust); }
+  .nav-panel { display: contents; }
+  .menu-toggle { display: none; }
+  [aria-current] { color: var(--rust); }
   footer { padding-block: 1.75rem; text-align: center; color: var(--muted); font-size: .82rem; }
 
   @media (max-width: 50rem) {
-    .desktop { display: none; }
-    .mobile { display: flex; }
     header {
-      grid-template-columns: 1fr auto;
-      gap: .3rem 0;
-      font-size: .86rem;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0;
     }
-    header { padding-block: .35rem .15rem; row-gap: 0; }
-    header nav a { padding-block: .5rem; }
-    nav { grid-row: 2; grid-column: 1 / -1; justify-content: space-between; gap: .4rem; }
-  }
-  @media (max-width: 23rem) {
-    .instagram span { display: none; }
-    .instagram { width: 44px; justify-content: center; }
-    header { font-size: .8rem; }
+    header:not([data-menu-ready]) { position: relative; padding-block: .5rem; }
+    .nav-panel { display: grid; grid-column: 1 / -1; }
+    [data-menu-ready] .menu-toggle {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+    .menu-toggle:hover, .menu-toggle[aria-expanded="true"] { color: var(--rust); }
+    .menu-toggle span {
+      position: absolute;
+      width: 20px;
+      height: 1.5px;
+      border-radius: 1px;
+      background: currentColor;
+      transition: transform .2s ease, opacity .2s ease;
+    }
+    .menu-toggle span:first-child { transform: translateY(-6px); }
+    .menu-toggle span:last-child { transform: translateY(6px); }
+    .menu-toggle[aria-expanded="true"] span:first-child { transform: rotate(45deg); }
+    .menu-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+    .menu-toggle[aria-expanded="true"] span:last-child { transform: rotate(-45deg); }
+    [data-menu-ready] .nav-panel {
+      position: absolute;
+      grid-column: auto;
+      inset-block-start: 100%;
+      inset-inline: 0;
+      grid-template-rows: 0fr;
+      background: var(--paper);
+      transition: grid-template-rows .22s ease;
+      box-shadow: 0 4px 8px rgba(48, 41, 32, 0.12);
+    }
+    .menu-toggle[aria-expanded="true"] + .nav-panel { grid-template-rows: 1fr; }
+    [data-menu-ready] .nav-panel::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      border-bottom: 1px solid var(--rule);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .22s ease;
+    }
+    .menu-toggle[aria-expanded="true"] + .nav-panel::after { opacity: 1; }
+    nav {
+      flex-direction: column;
+      gap: 0;
+      min-height: 0;
+      overflow: auto;
+      max-height: calc(100dvh - var(--header-height));
+    }
+    nav a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: .75rem var(--gutter);
+    }
+    nav a::after { display: none; }
+    nav a:is(:hover, :focus-visible, [aria-current]) { background: var(--linen); color: var(--rust); }
+    nav a:focus-visible { outline-offset: -4px; }
   }
 </style>
