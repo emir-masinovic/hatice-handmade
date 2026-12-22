@@ -1,0 +1,83 @@
+---
+import home from '../../data/home.json';
+import { findPhoto } from '../../data/lookbook';
+import ResponsiveImage from '../images/ResponsiveImage.astro';
+
+const { enabled, image, localPreview, previewImages, previewTint } = home.parallaxBanner;
+const preview = enabled && import.meta.env.DEV && localPreview
+  ? previewImages[localPreview as keyof typeof previewImages]
+  : undefined;
+if (enabled && import.meta.env.DEV && localPreview && !preview) {
+  throw new Error('Set parallaxBanner.localPreview to knitting, textile or null.');
+}
+const banner = enabled && !preview ? findPhoto(image).photo : undefined;
+
+function previewUrl(source: string, width: number) {
+  const url = new URL(source);
+  url.searchParams.set('w', String(width));
+  return url.href;
+}
+---
+
+{enabled && (
+  <div class="parallax" data-preview={preview ? localPreview : undefined}
+    style={preview ? { '--banner-tint': previewTint.color, '--banner-tint-opacity': previewTint.opacity } : undefined}>
+    {preview ? (
+      <img src={previewUrl(preview.url, 1200)}
+        srcset={[640, 1200, 1920].map(width => `${previewUrl(preview.url, width)} ${width}w`).join(', ')}
+        sizes="100vw" width={preview.width} height={preview.height}
+        alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+    ) : banner && <ResponsiveImage photo={banner} sizes="100vw" decorative />}
+  </div>
+)}
+
+<style>
+  .parallax {
+    position: relative;
+    overflow: clip;
+    height: clamp(15rem, 50vw, 36rem);
+    background: var(--linen);
+
+    :global(img) {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .parallax[data-preview] {
+    isolation: isolate;
+    :global(img) { filter: grayscale(1); }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--banner-tint, var(--rust));
+      opacity: var(--banner-tint-opacity, .28);
+      mix-blend-mode: color;
+      pointer-events: none;
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .parallax {
+        --banner-overscan: 28%;
+        view-timeline-name: --banner;
+
+        :global(img) {
+          position: absolute;
+          inset-block-start: calc(-1 * var(--banner-overscan));
+          height: calc(100% + 2 * var(--banner-overscan));
+          animation-name: banner-drift;
+          animation-timing-function: linear;
+          animation-fill-mode: both;
+          animation-timeline: --banner;
+        }
+      }
+    }
+  }
+
+</style>

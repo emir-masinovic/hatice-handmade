@@ -15,6 +15,27 @@
   "gallery": "Featured photographs",
   "selection": "Selected pieces",
   "viewAll": "View all collections",
+  "parallaxBanner": {
+    "enabled": false,
+    "image": "tan-openwork-bag-handle-detail.jpeg",
+    "localPreview": "knitting",
+    "previewImages": {
+      "knitting": {
+        "url": "https://images.pexels.com/photos/4792074/pexels-photo-4792074.jpeg?auto=compress&cs=tinysrgb",
+        "width": 1920,
+        "height": 2876
+      },
+      "textile": {
+        "url": "https://images.pexels.com/photos/985341/pexels-photo-985341.jpeg?auto=compress&cs=tinysrgb",
+        "width": 1920,
+        "height": 876
+      }
+    },
+    "previewTint": {
+      "color": "var(--rust)",
+      "opacity": 0.28
+    }
+  },
   "introduction": {
     "heading": "About",
     "text": "After a busy day at work, Hatice finds a moment of calm in making things by hand. Her love for textile crafts began in childhood, alongside her mother, and has stayed with her ever since. Loomora Craftt is an expression of that quiet joy — creating something beautiful, one stitch at a time.",

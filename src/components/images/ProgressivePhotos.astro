@@ -1,0 +1,93 @@
+---
+import site from '../../data/site.json';
+import lookbook from '../../data/lookbook';
+import { collectionPrimarySizes, photoSources } from './photos';
+
+const candidates = site.prefetchCollections && Astro.url.pathname === '/'
+  ? lookbook.pieces.slice(0, 2).map(({ primary }) => ({
+      ...photoSources(primary),
+      sizes: collectionPrimarySizes(primary),
+    }))
+  : [];
+---
+
+<div hidden id="progressive-photos" data-current={String(site.progressivePhotos)}
+  data-collections={JSON.stringify(candidates)}></div>
+
+<script>
+  interface Connection {
+    saveData?: boolean;
+    effectiveType?: string;
+  }
+
+  interface Candidate {
+    src: string;
+    srcset: string;
+    sizes: string;
+  }
+
+  const settings = document.querySelector<HTMLElement>('#progressive-photos')!;
+  const active = () => {
+    const connection = (navigator as Navigator & { connection?: Connection }).connection;
+    return !document.hidden && navigator.onLine && !connection?.saveData
+      && !matchMedia('(prefers-reduced-data: reduce)').matches
+      && (!connection?.effectiveType || connection.effectiveType === '4g');
+  };
+  const idle = () => new Promise<void>(resolve => {
+    if ('requestIdleCallback' in window) window.requestIdleCallback(() => resolve());
+    else setTimeout(resolve, 0);
+  });
+  const visible = (image: HTMLImageElement) => {
+    const { top, bottom } = image.getBoundingClientRect();
+    return top < innerHeight && bottom > 0;
+  };
+
+  async function prepare() {
+    if (!active()) return;
+    const images = [...document.querySelectorAll<HTMLImageElement>('main img[srcset]')];
+    await Promise.allSettled(images.filter(visible).map(image => image.decode()));
+    await idle();
+
+    if (settings.dataset.current === 'true') {
+      const nextImages = images.filter(image => !image.closest('.gallery') && image.loading === 'lazy' && !image.currentSrc
+        && image.getBoundingClientRect().top >= innerHeight).slice(0, 2);
+
+      for (const image of nextImages) {
+        if (!active()) return;
+        if (image.currentSrc) continue;
+        image.fetchPriority = 'low';
+        image.loading = 'eager';
+        await image.decode().catch(() => undefined);
+        await idle();
+      }
+    }
+
+    const candidates: Candidate[] = JSON.parse(settings.dataset.collections!);
+    const supportsPrefetch = document.createElement('link').relList.supports('prefetch');
+    if (!active() || !candidates.length || !supportsPrefetch) return;
+
+    const prefetched = await new Promise<boolean>(resolve => {
+      const documentLink = document.createElement('link');
+      documentLink.rel = 'prefetch';
+      documentLink.href = '/collections/';
+      documentLink.onload = () => resolve(true);
+      documentLink.onerror = () => resolve(false);
+      document.head.append(documentLink);
+    });
+    if (!prefetched) return;
+
+    for (const candidate of candidates) {
+      await idle();
+      if (!active()) return;
+      const image = new Image();
+      image.fetchPriority = 'low';
+      image.sizes = candidate.sizes;
+      image.srcset = candidate.srcset;
+      image.src = candidate.src;
+      await image.decode().catch(() => undefined);
+    }
+  }
+
+  if (document.readyState === 'complete') void prepare();
+  else window.addEventListener('load', () => { void prepare(); }, { once: true });
+</script>

@@ -1,6 +1,7 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import CoverGallery from '../components/home/CoverGallery.astro';
+import ParallaxBanner from '../components/home/ParallaxBanner.astro';
 import IconArrow from '../components/IconArrow.astro';
 import ResponsiveImage from '../components/images/ResponsiveImage.astro';
 import home from '../data/home.json';
@@ -19,26 +20,29 @@ const total = ratios.reduce((sum, ratio) => sum + ratio, 0);
   {selected.length > 0 && (
     <section class="selection wrap">
       <h2>{home.selection}</h2>
-      <a class="text-link" href="/collections/">{home.viewAll}<IconArrow /></a>
       <div class="pieces" style={{ '--columns': columns }}>
         {selected.map((piece, index) => (
-          <a href={`/collections/#${piece.id}`} aria-label={piece.name}>
-            <div class="portrait" style={{ '--ratio': ratios[index] }}>
-              <ResponsiveImage photo={piece.primary}
-                sizes={`(max-width: 720px) min(88vw, 25rem, ${34 * ratios[index]}rem), ${Math.ceil(84 * ratios[index] / total)}vw`} />
-            </div>
+          <a href={`/collections/#${piece.id}`} aria-label={piece.name} data-photo-link>
             <h3>{piece.name}</h3>
+            <div class="portrait" style={{ '--ratio': ratios[index] }} data-photo-edge>
+              <div class="portrait-crop">
+                <ResponsiveImage photo={piece.primary} reveal
+                  sizes={`(min-width: 48.0625rem) ${Math.ceil(84 * ratios[index] / total)}vw, min(88vw, 25rem, ${34 * ratios[index]}rem)`} />
+              </div>
+            </div>
             {piece.material && <p>{piece.material}</p>}
           </a>
         ))}
       </div>
+      <a class="text-link" href="/collections/">{home.viewAll}<IconArrow /></a>
     </section>
   )}
+  <ParallaxBanner />
   <section class="tinted">
     <div class="story wrap">
       <h2 class="story-heading">{introduction.heading}</h2>
       <div class="story-photo">
-        <ResponsiveImage photo={aboutPhoto(about.image)} sizes="(max-width: 48rem) min(88vw, 400px), min(40vw, 480px)" />
+        <ResponsiveImage photo={aboutPhoto(about.image)} sizes="(min-width: 48.0625rem) min(40vw, 30rem), min(88vw, 25rem)" reveal />
       </div>
       <div class="story-copy">
         <p>{introduction.text}</p>
@@ -52,28 +56,48 @@ const total = ratios.reduce((sum, ratio) => sum + ratio, 0);
   .selection {
     padding-block: clamp(3rem, 4.8vw, 6rem) var(--section);
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
-    row-gap: 2.25rem;
+    row-gap: 1.8rem;
   }
+  .selection .text-link { justify-self: center; }
   .pieces {
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: var(--columns);
-    gap: 2.8rem 2vw;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    width: min(100%, var(--photo-max));
+    justify-self: center;
   }
-  .pieces a { min-width: 0; }
-  .portrait { aspect-ratio: var(--ratio); overflow: hidden; }
+  .portrait {
+    aspect-ratio: var(--ratio);
+    width: min(100%, 34rem * var(--ratio));
+    margin-inline: auto;
+  }
+  .portrait-crop { overflow: clip; }
   .portrait :global(img) { transition: transform .55s; }
   a:hover .portrait :global(img) { transform: scale(1.035); }
-  h3 { margin-block: 1.25rem .45rem; }
+  h3 { margin-block: 0 .6rem; }
   a:hover h3 { color: var(--rust); }
-  .pieces p { color: var(--muted); font-size: .92rem; }
-
-  @media (max-width: 45rem) {
-    .selection { grid-template-columns: 1fr; row-gap: 1.8rem; }
-    .pieces { grid-template-columns: 1fr; gap: 2rem; width: min(100%, 25rem); justify-self: center; }
-    .portrait { width: min(100%, 34rem * var(--ratio)); margin-inline: auto; }
-    .selection .text-link { justify-self: start; margin-top: -1.25rem; }
+  .pieces p {
+    margin-top: .45rem;
+    color: var(--muted);
+    font-size: var(--text-secondary);
+  }
+  @media (min-width: 48.0625rem) {
+    .selection { row-gap: 2.25rem; }
+    .pieces {
+      grid-template-columns: var(--columns);
+      gap: 2.8rem 2vw;
+      width: 100%;
+    }
+    .pieces a {
+      display: grid;
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+      row-gap: .6rem;
+      min-width: 0;
+    }
+    .portrait { width: 100%; }
   }
 </style>

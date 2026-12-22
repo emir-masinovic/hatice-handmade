@@ -1,39 +1,39 @@
 ---
-import { resolvePhoto, type Photo } from './photos';
+import { photoSources, type Photo } from './photos';
+import site from '../../data/site.json';
 
 interface Props {
   photo: Photo;
   sizes: string;
   priority?: boolean;
+  reveal?: boolean;
+  decorative?: boolean;
 }
 
-const { photo, sizes, priority = false } = Astro.props;
-const { width, height, atWidth } = resolvePhoto(photo);
-const largest = Math.min(width, 2400);
-const widths = [160, 240, 320, 400, 640, 828, 1080, 1280, 1600, 1920].filter(size => size < largest);
-widths.push(largest);
-const sources = widths.map(atWidth);
-const fallback = widths.findIndex(size => size >= Math.min(1080, largest));
+const { photo, sizes, priority = false, reveal = false, decorative = false } = Astro.props;
+const { width, height } = photo;
+const { src, srcset } = photoSources(photo);
 ---
 
 <img
-  src={sources[fallback]}
-  srcset={sources.map((url, index) => `${url} ${widths[index]}w`).join(', ')}
+  src={src}
+  srcset={srcset}
   sizes={sizes}
   width={width}
   height={height}
-  alt={photo.alt}
+  alt={decorative ? '' : photo.alt}
   style={{ objectPosition: photo.focus }}
   loading={priority ? 'eager' : 'lazy'}
   fetchpriority={priority ? 'high' : 'auto'}
   decoding="async"
+  data-image-reveal={reveal && site.imageReveal !== 'none' ? site.imageReveal : undefined}
 />
 
 <style>
   img {
     display: block;
     width: 100%;
-    height: 100%;
+    height: auto;
     object-fit: contain;
   }
 </style>

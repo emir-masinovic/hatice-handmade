@@ -2,7 +2,7 @@
 import SiteLayout from '../layouts/SiteLayout.astro';
 import IconArrow from '../components/IconArrow.astro';
 import ResponsiveImage from '../components/images/ResponsiveImage.astro';
-import { imageKitUrl, type Photo } from '../components/images/photos';
+import { collectionPrimarySizes, imageKitUrl, type Photo } from '../components/images/photos';
 import PhotoViewer from '../components/collections/PhotoViewer.astro';
 import lookbook from '../data/lookbook';
 
@@ -13,36 +13,36 @@ const fullView = (photo: Photo) => imageKitUrl(photo.src, Math.min(photo.width, 
 <SiteLayout title={lookbook.title} description={lookbook.description} photo={pieces[0].primary}>
 
   <header class="collections-header">
-  <div class="wrap">
-    <h1>{lookbook.title}</h1>
-    <nav aria-label={lookbook.indexLabel}>
-      {pieces.map(piece => <a href={`#${piece.id}`}>{piece.name}</a>)}
-    </nav>
-  </div>
-</header>
-
+    <div class="wrap">
+      <h1>{lookbook.title}</h1>
+      <nav aria-label={lookbook.indexLabel}>
+        {pieces.map(piece => <a href={`#${piece.id}`}>{piece.name}</a>)}
+      </nav>
+    </div>
+  </header>
 
   <div class="wrap">
     {pieces.map((piece, index) => (
       <article id={piece.id} style={{ '--ratio': piece.primary.width / piece.primary.height }}>
         <h2>{piece.name}</h2>
-        <a class="scene" data-photo={piece.primary.view} href={fullView(piece.primary)}
+        <a class="scene" data-photo={piece.primary.view} href={fullView(piece.primary)} data-photo-link
            aria-label={`${viewer.open} ${piece.name} — ${piece.primary.view}`}>
-          <ResponsiveImage photo={piece.primary} priority={index === 0}
-            sizes={`(max-width: 48rem) min(88vw, 25rem, ${32 * piece.primary.width / piece.primary.height}rem), min(42vw, ${42 * piece.primary.width / piece.primary.height}rem)`} />
+          <div data-photo-edge>
+            <ResponsiveImage photo={piece.primary} priority={index === 0} reveal sizes={collectionPrimarySizes(piece.primary)} />
+          </div>
         </a>
         <div class="caption">
           {piece.supporting.length > 0 && (
             <div class="details">
               {piece.supporting.map(photo => (
-                <a data-photo={photo.view} href={fullView(photo)} class:list={{ wide: photo.width > photo.height }}
+                <a data-photo={photo.view} href={fullView(photo)} class:list={{ wide: photo.width > photo.height }} data-photo-link
                    aria-label={`${viewer.open} ${piece.name} — ${photo.view}`}>
-                  <div class="thumbnail">
-                    <ResponsiveImage photo={photo} sizes={photo.width > photo.height
-                      ? '(max-width: 48rem) min(88vw, 25rem), min(42vw, 29rem)'
-                      : piece.supporting.length === 1
-                        ? '(max-width: 48rem) 11rem, 14rem'
-                        : '(max-width: 48rem) min(43vw, 12rem), min(21vw, 14rem)'} />
+                  <div class="thumbnail" data-photo-edge>
+                    <ResponsiveImage photo={photo} reveal sizes={piece.supporting.length === 1
+                      ? '(min-width: 48.0625rem) 14rem, 11rem'
+                      : photo.width > photo.height
+                        ? '(min-width: 48.0625rem) min(42vw, 29rem), min(88vw, 25rem)'
+                        : '(min-width: 48.0625rem) min(21vw, 14rem), min(43vw, 12rem)'} />
                   </div>
                   {photo.view}
                 </a>
@@ -68,21 +68,39 @@ const fullView = (photo: Photo) => imageKitUrl(photo.src, Math.min(photo.width, 
     background: var(--linen);
   }
   h1 { margin: .45rem 0 .75rem; font-size: clamp(3rem, 5vw, 5.5rem); }
-  nav { display: flex; justify-content: center; flex-wrap: wrap; gap: .2rem 3rem; margin-top: 1rem; }
-  nav a { font-size: .92rem; padding: .5rem 0; transition: color .2s; }
-  nav a:is(:hover, :focus-visible) { color: var(--rust); text-decoration: underline; text-underline-offset: .4rem; }
+  nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: .15rem 1rem;
+    margin-top: 1rem;
+
+    a {
+      font-size: .85rem;
+      padding: .5rem 0;
+      transition: color var(--motion-fast) var(--ease-standard);
+    }
+    a:is(:hover, :focus-visible) {
+      color: var(--rust);
+      text-decoration: underline;
+      text-underline-offset: .4rem;
+    }
+  }
   article {
     border-top: 1px solid var(--rule);
     padding-block: clamp(2rem, 4.5vw, 5rem);
     display: grid;
-    grid-template-columns: minmax(0, calc(42rem * var(--ratio))) minmax(0, var(--details-width, 29rem));
+    grid-template-columns: minmax(0, var(--photo-max));
     gap: clamp(1.25rem, 2vw, 2rem) clamp(1.5rem, 4vw, 4rem);
     justify-content: center;
     align-items: start;
   }
-  article:has(.details a:only-child) { --details-width: 14rem; }
   article:first-of-type { border-top-color: transparent; padding-top: clamp(1.25rem, 2vw, 2rem); }
-  [data-photo] { display: block; min-width: 0; cursor: zoom-in; }
+  [data-photo] {
+    display: block;
+    min-width: 0;
+    cursor: zoom-in;
+  }
   .scene::after {
     content: '+';
     position: absolute;
@@ -98,37 +116,48 @@ const fullView = (photo: Photo) => imageKitUrl(photo.src, Math.min(photo.width, 
   .scene {
     position: relative;
     width: 100%;
+    max-width: calc(32rem * var(--ratio));
+    justify-self: center;
     aspect-ratio: var(--ratio);
   }
   .caption { min-width: 0; }
-  h2 { grid-column: 1 / -1; text-align: center; font-size: clamp(2.15rem, 4.1vw, 4.5rem); text-wrap: balance; }
+  h2 {
+    grid-column: 1 / -1;
+    text-align: center;
+    font-size: clamp(2.15rem, 4.1vw, 4.5rem);
+    text-wrap: balance;
+  }
   .caption p { margin-top: .75rem; }
   .caption p:not(.label) { color: var(--muted); }
   .details {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
+    gap: var(--space-small);
     color: var(--muted);
     font-size: .8rem;
     line-height: 1.4;
   }
-  .details:has(.wide:nth-child(4)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .details:has(> .wide):has(> a:nth-child(4)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .details .wide { grid-column: 1 / -1; }
-  .details a:only-child { grid-column: 1 / -1; }
-  .thumbnail { margin-bottom: .45rem; }
-  .thumbnail :global(img) { height: auto; }
-  .details a:is(:hover, :focus-visible) { color: var(--rust); }
-  .details a:hover .thumbnail { outline: 1px solid var(--rust); outline-offset: 2px; }
-  .contact { text-align: center; padding-bottom: var(--section); }
-  @media (max-width: 60rem) {
-    .details { gap: .75rem; }
-    nav { column-gap: 3rem; }
+  .details a:only-child {
+    grid-column: 1 / -1;
+    width: min(65%, 11rem);
+    justify-self: center;
   }
-  @media (max-width: 48rem) {
-    article { grid-template-columns: minmax(0, 25rem); }
-    .scene { max-width: calc(32rem * var(--ratio)); justify-self: center; }
-    .details a:only-child { width: min(65%, 11rem); justify-self: center; }
-    nav { gap: .15rem 1rem; }
-    nav a { font-size: .85rem; }
+  .thumbnail { margin-bottom: .45rem; }
+  .details a:is(:hover, :focus-visible) { color: var(--rust); }
+  .contact { text-align: center; padding-bottom: var(--section); }
+  @media (min-width: 48.0625rem) {
+    nav { gap: .2rem 3rem; }
+    nav a { font-size: var(--text-secondary); }
+    article {
+      grid-template-columns: minmax(0, calc(42rem * var(--ratio))) minmax(0, var(--details-width, 29rem));
+    }
+    article:has(.details a:only-child) { --details-width: 14rem; }
+    .scene { max-width: none; }
+    .details a:only-child { width: 100%; }
+  }
+  @media (min-width: 60.0625rem) {
+    .details { gap: 1rem; }
   }
 </style>

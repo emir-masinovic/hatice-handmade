@@ -12,7 +12,7 @@ const photo = aboutPhoto(about.image);
   <section class="wrap story">
     <h1 class="story-heading">{about.title}</h1>
     <div class="story-photo">
-      <ResponsiveImage photo={photo} sizes="(max-width: 48rem) min(88vw, 400px), min(40vw, 480px)" priority />
+      <ResponsiveImage photo={photo} sizes="(min-width: 48.0625rem) min(40vw, 30rem), min(88vw, 25rem)" priority reveal />
     </div>
     <div class="story-copy">
       {about.paragraphs.map((paragraph, index) => <p class:list={{ lead: index === 0 }}>{paragraph}</p>)}

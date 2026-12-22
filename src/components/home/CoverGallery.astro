@@ -1,5 +1,4 @@
 ---
-import IconArrow from '../IconArrow.astro';
 import ResponsiveImage from '../images/ResponsiveImage.astro';
 import home from '../../data/home.json';
 import { slides } from '../../data/lookbook';
@@ -11,42 +10,44 @@ const firstPiece = slides[0].piece;
   <div class="wrap">
     <div class="intro">
       <p class="label">{home.eyebrow}</p>
-      <h1>{home.headline} <br /><em>{home.emphasis}</em></h1>
+      <h1>{home.headline} <em>{home.emphasis}</em></h1>
     </div>
     <div class="frame">
       {slides.map(({ photo, piece }, index) => {
         const ratio = photo.width / photo.height;
-        const sizes = `(max-width: 48rem) min(88vw, ${ratio * 55}svh), min(42vw, ${ratio * 70}svh, ${ratio * 44}rem)`;
+        const sizes = `(min-width: 48.0625rem) min(42vw, ${ratio * 70}svh, ${ratio * 44}rem), min(88vw, ${ratio * 55}svh)`;
         return (
-          <div class="slide" hidden={index !== 0} data-name={piece.name} data-id={piece.id}>
-            {index === 0 ? (
-              <ResponsiveImage photo={photo} sizes={sizes} priority />
-            ) : (
-              <template><ResponsiveImage photo={photo} sizes={sizes} /></template>
-            )}
+          <div class="slide" hidden={index !== 0} data-name={piece.name} style={{ '--ratio': ratio }}>
+            <a href={`/collections/#${piece.id}`} aria-label={piece.name} data-photo-link>
+              <div data-photo-edge>
+                {index === 0 ? (
+                  <ResponsiveImage photo={photo} sizes={sizes} priority />
+                ) : (
+                  <template><ResponsiveImage photo={photo} sizes={sizes} /></template>
+                )}
+              </div>
+            </a>
           </div>
         );
       })}
     </div>
-    <div class="actions">
-      <a class="text-link" href={`/collections/#${firstPiece.id}`}><span>{firstPiece.name}</span><IconArrow /></a>
-      {slides.length > 1 && (
-        <div class="controls" data-unavailable={home.unavailable} hidden>
-          <button class="rotation" type="button" data-pause={home.pause} data-resume={home.resume} aria-label={home.pause}>
-            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
-              <path class="pause" d="M3 2h3v12H3zm7 0h3v12h-3z" />
-              <path class="play" d="M4 1v14l10-7z" />
-            </svg>
-          </button>
-          <div class="dots">
-            {slides.map(({ piece }, index) => (
-              <button type="button" aria-label={piece.name} aria-current={index === 0 ? 'true' : undefined}></button>
-            ))}
-          </div>
-          <span class="announcement" aria-live="polite" aria-atomic="true"></span>
+    <p class="slide-caption">{firstPiece.name}</p>
+    {slides.length > 1 && (
+      <div class="controls" data-unavailable={home.unavailable} hidden>
+        <button class="rotation" type="button" data-pause={home.pause} data-resume={home.resume} aria-label={home.pause}>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
+            <path class="pause" d="M3 2h3v12H3zm7 0h3v12h-3z" />
+            <path class="play" d="M4 1v14l10-7z" />
+          </svg>
+        </button>
+        <div class="dots">
+          {slides.map(({ piece }, index) => (
+            <button type="button" aria-label={piece.name} aria-current={index === 0 ? 'true' : undefined}></button>
+          ))}
         </div>
-      )}
-    </div>
+        <span class="announcement" aria-live="polite" aria-atomic="true"></span>
+      </div>
+    )}
   </div>
 </section>
 
@@ -54,13 +55,20 @@ const firstPiece = slides[0].piece;
   const gallery = document.querySelector<HTMLElement>('.gallery')!;
   const controls = gallery.querySelector<HTMLElement>('.controls');
   const first = gallery.querySelector('img')!;
-  const link = gallery.querySelector<HTMLAnchorElement>('.text-link')!;
-  let onCoverError = () => first.remove();
+  const caption = gallery.querySelector<HTMLElement>('.slide-caption')!;
+  let onCoverError = () => {
+    first.closest('.slide')?.remove();
+    caption.hidden = true;
+  };
   if (controls) {
     const slides = gallery.querySelectorAll<HTMLElement>('.slide');
     const dots = controls.querySelectorAll<HTMLButtonElement>('.dots button');
     const rotation = controls.querySelector<HTMLButtonElement>('.rotation')!;
     const announcement = controls.querySelector('.announcement')!;
+    const styles = getComputedStyle(gallery);
+    const fadeDuration = styles.getPropertyValue('--motion-cover').trim();
+    const duration = parseFloat(fadeDuration) * (fadeDuration.endsWith('ms') ? 1 : 1000);
+    const easing = styles.getPropertyValue('--ease-cover').trim();
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let paused = motion.matches;
     let hovering = false;
@@ -103,6 +111,7 @@ const firstPiece = slides[0].piece;
           return;
         }
         controls!.hidden = true;
+        caption.hidden = true;
         gallery.querySelector('.frame')!.textContent = controls!.dataset.unavailable!;
       }
       schedule();
@@ -137,21 +146,24 @@ const firstPiece = slides[0].piece;
       if (token !== request || failed.has(next)) return;
       if (!manual && !failed.has(index) && (paused || hovering || document.hidden)) return;
       const outgoing = slides[index];
-      outgoing.setAttribute('aria-hidden', 'true');
+      const focusWasOnPhoto = outgoing.contains(document.activeElement);
       dots[index].removeAttribute('aria-current');
       index = next;
       slide.hidden = false;
+      slide.inert = false;
       slide.removeAttribute('aria-hidden');
+      if (focusWasOnPhoto) slide.querySelector('a')?.focus({ preventScroll: true });
+      outgoing.inert = true;
+      outgoing.setAttribute('aria-hidden', 'true');
       dots[index].setAttribute('aria-current', 'true');
-      link.hash = slide.dataset.id!;
-      link.querySelector('span')!.textContent = slide.dataset.name!;
+      caption.textContent = slide.dataset.name!;
       if (manual) announcement.textContent = slide.dataset.name!;
       schedule();
 
       // Fade over an opaque image so the gallery background never shows through.
       if (!motion.matches && !outgoing.hidden) {
         fading = outgoing.animate([{ opacity: 1 }, { opacity: 0 }], {
-          duration: 600, easing: 'ease-in-out', fill: 'forwards',
+          duration, easing, fill: 'forwards',
         });
         await fading.finished;
         outgoing.hidden = true;
@@ -199,50 +211,59 @@ const firstPiece = slides[0].piece;
 <style>
   .wrap {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1fr auto auto 1fr;
-    column-gap: 4vw;
+    justify-items: center;
+    gap: 1rem;
     padding-block: clamp(1.5rem, 3vw, 3.5rem);
   }
-  .intro, .actions { margin-left: 8%; }
-  .intro { grid-row: 2; }
-  .label { display: flex; gap: 1rem; align-items: center; }
-  .label::before { content: ''; background: currentColor; width: 2.5rem; height: 1px; }
+  .label {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    font-size: .63rem;
+  }
   h1 {
-    font-size: clamp(4rem, 8vw, 9rem);
+    font-size: clamp(2.2rem, 10.6vw, 4rem);
     line-height: .94;
     letter-spacing: -.05em;
-    margin: 1.6rem 0 0 -.04em;
+    margin: .65rem 0 .35rem;
   }
   em { font-weight: 400; color: var(--rust); }
   .frame {
-    grid-area: 1 / 2 / 5;
-    height: min(56vw, 70svh, 44rem);
-    min-height: 26rem;
+    --cover-height: min(117vw, 55svh);
+    width: 100%;
+    height: var(--cover-height);
     position: relative;
     display: grid;
     place-items: center;
     color: var(--muted);
   }
-  .slide { position: absolute; inset: 0; background: var(--linen); }
-  .slide[aria-hidden="true"] { z-index: 1; }
-  .actions { grid-row: 3; padding-top: 2rem; }
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: var(--linen);
+
+    a { width: min(100%, calc(var(--cover-height) * var(--ratio))); }
+  }
+  .slide[hidden] { display: none; }
+  .slide[aria-hidden="true"] { z-index: 1; pointer-events: none; }
+  .slide-caption { font-size: var(--text-secondary); text-align: center; }
   .controls {
     display: flex;
     align-items: center;
-    gap: .75rem;
-    margin-top: clamp(1.5rem, 4vh, 3rem);
-    margin-left: -.65rem;
+    gap: .15rem;
   }
   /* Reserve the control row before enhancement so the caption stays put. */
-  .controls[hidden] { display: flex; visibility: hidden; }
+  .controls[hidden] { visibility: hidden; }
   .dots { display: flex; }
   button {
     display: grid;
     place-items: center;
     border-radius: 50%;
-    width: 2.25rem;
-    height: 2.75rem;
+    width: var(--tap-target);
+    height: var(--tap-target);
     background: transparent;
     border: 0;
     padding: 0;
@@ -254,23 +275,37 @@ const firstPiece = slides[0].piece;
     border: 1px solid currentColor;
     border-radius: 50%;
   }
-  .dots [aria-current]::before { background: var(--rust); border-color: var(--rust); transform: scale(1.3); }
+  .dots [aria-current]::before {
+    background: var(--rust);
+    border-color: var(--rust);
+    transform: scale(1.3);
+  }
   .dots button:hover::before { border-width: 2px; }
   button:disabled, button[aria-disabled] { opacity: .45; cursor: default; }
   .rotation.paused .pause, .rotation:not(.paused) .play { display: none; }
   .rotation:hover { color: var(--rust); }
-  .announcement { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .announcement {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
 
-  @media (max-width: 48rem) {
-    .wrap { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
-    .intro, .actions { margin: 0; }
-    .label { justify-content: center; font-size: .63rem; }
-    .label::before { display: none; }
-    h1 { font-size: clamp(2.2rem, 10.6vw, 4rem); margin: .65rem 0 .35rem; }
-    br { display: none; }
-    .frame { width: 100%; height: min(117vw, 55svh); min-height: 0; }
-    .actions { display: grid; justify-items: center; gap: .35rem; padding: 0; min-height: 5.5rem; }
-    .controls { margin: 0; gap: .15rem; }
-    button { width: 2.75rem; }
+  @media (min-width: 48.0625rem) {
+    .intro { text-align: center; }
+    .label { font-size: .7rem; }
+    .label::before {
+      content: "";
+      background: currentColor;
+      width: 2.5rem;
+      height: 1px;
+    }
+    h1 { font-size: clamp(4rem, 8vw, 9rem); margin: 1.15rem 0 .2rem; }
+    .frame {
+      --cover-height: max(26rem, min(56vw, 70svh, 44rem));
+      max-width: 42vw;
+    }
+    .controls { gap: var(--space-small); }
   }
 </style>

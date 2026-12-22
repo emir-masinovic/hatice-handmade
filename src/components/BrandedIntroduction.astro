@@ -1,0 +1,84 @@
+---
+import site from '../data/site.json';
+
+const { line, emphasis, minimumDisplayMs } = site.brandedIntroduction;
+if (!Number.isSafeInteger(minimumDisplayMs) || minimumDisplayMs < 0) {
+  throw new Error('Set brandedIntroduction.minimumDisplayMs to a non-negative integer.');
+}
+---
+
+<div id="branded-introduction" data-minimum-display-ms={minimumDisplayMs} hidden aria-hidden="true">
+  <p>{line}<br /><em>{emphasis}</em></p>
+</div>
+
+<script is:inline>
+  (() => {
+    const intro = document.getElementById('branded-introduction');
+    try {
+      const key = 'loomora-introduction-seen';
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, '1');
+    } catch {
+      return;
+    }
+    if (document.visibilityState !== 'visible') return;
+
+    const minimum = Number(intro.dataset.minimumDisplayMs);
+    const started = performance.now();
+    const listeners = new AbortController();
+    let hold;
+    const dismiss = () => {
+      intro.hidden = true;
+      clearTimeout(deadline);
+      clearTimeout(hold);
+      listeners.abort();
+    };
+    const deadline = setTimeout(dismiss, 3000);
+    const options = { capture: true, signal: listeners.signal };
+    window.addEventListener('keydown', dismiss, options);
+    window.addEventListener('pointerdown', dismiss, options);
+    window.addEventListener('pagehide', dismiss, options);
+    window.addEventListener('pagereveal', event => {
+      if (event.viewTransition) dismiss();
+    }, options);
+    intro.hidden = false;
+
+    async function whenReady() {
+      const visiblePhoto = [...document.querySelectorAll('main img[fetchpriority="high"]')]
+        .find(photo => {
+          const { top, bottom } = photo.getBoundingClientRect();
+          return top < innerHeight && bottom > 0;
+        });
+      if (visiblePhoto) await visiblePhoto.decode();
+      if (listeners.signal.aborted) return;
+      clearTimeout(deadline);
+      const remaining = minimum - (performance.now() - started);
+      if (remaining > 0) hold = setTimeout(dismiss, remaining);
+      else dismiss();
+    }
+
+    const ready = () => { whenReady().catch(dismiss); };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', ready, { once: true, signal: listeners.signal });
+    } else {
+      ready();
+    }
+  })();
+</script>
+
+<style>
+  #branded-introduction:not([hidden]) {
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    padding: var(--gutter);
+    background: var(--linen);
+    font: clamp(2.75rem, 9vw, 8rem)/1.03 var(--serif);
+    text-align: center;
+    pointer-events: none;
+
+    em { color: var(--rust); }
+  }
+</style>

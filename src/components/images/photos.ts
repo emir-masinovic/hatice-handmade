@@ -28,3 +28,20 @@ export function resolvePhoto(photo: Photo) {
   }
   return { width, height, atWidth: (size: number) => imageKitUrl(src, size) };
 }
+
+export function photoSources(photo: Photo) {
+  const { width, atWidth } = resolvePhoto(photo);
+  const largest = Math.min(width, 2400);
+  const widths = [160, 240, 320, 400, 640, 828, 1080, 1280, 1600, 1920].filter(size => size < largest);
+  widths.push(largest);
+
+  return {
+    src: atWidth(widths.find(size => size >= Math.min(1080, largest))!),
+    srcset: widths.map(size => `${atWidth(size)} ${size}w`).join(', '),
+  };
+}
+
+export function collectionPrimarySizes({ width, height }: Photo) {
+  const ratio = width / height;
+  return `(min-width: 48.0625rem) min(42vw, ${42 * ratio}rem), min(88vw, 25rem, ${32 * ratio}rem)`;
+}

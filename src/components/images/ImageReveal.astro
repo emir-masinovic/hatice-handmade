@@ -1,0 +1,39 @@
+<script>
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (!motion.matches && 'IntersectionObserver' in window) {
+    const images = document.querySelectorAll<HTMLImageElement>('img[data-image-reveal]');
+    const observer = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting || !(target instanceof HTMLImageElement)) continue;
+        observer.unobserve(target);
+
+        const unlockBorder = () => { delete target.dataset.revealPending; };
+        const reveal = () => {
+          if (motion.matches || !target.naturalWidth) {
+            unlockBorder();
+            return;
+          }
+          target.dataset.revealed = '';
+          const effect = target.getAnimations().find(animation =>
+            animation instanceof CSSAnimation && animation.animationName === `image-${target.dataset.imageReveal}`);
+          if (effect) void effect.finished.then(unlockBorder, unlockBorder);
+          else unlockBorder();
+        };
+        if (target.complete) reveal();
+        else {
+          target.addEventListener('load', reveal, { once: true });
+          target.addEventListener('error', unlockBorder, { once: true });
+        }
+      }
+    });
+
+    for (const image of images) {
+      const { bottom, top } = image.getBoundingClientRect();
+      if (bottom <= 0 || top >= innerHeight) {
+        image.dataset.revealPending = '';
+        observer.observe(image);
+      }
+    }
+  }
+</script>

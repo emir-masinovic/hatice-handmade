@@ -29,15 +29,20 @@ const EmailTag = email ? 'a' : 'div';
 </SiteLayout>
 
 <style>
-  :global(body:has(.contact-page)) { display: flex; flex-direction: column; min-height: 100svh; }
-  :global(main:has(.contact-page)) { flex: 1; display: grid; place-items: center; }
-  .contact-page { text-align: center; padding-block: var(--section); }
+  :global(body:has(.contact-page)) { min-height: 100svh; }
+  :global(main:has(.contact-page)) { display: grid; place-items: center; }
+  .contact-page { text-align: center; padding-block: 2.5rem; }
   h1 { margin-bottom: 1.5rem; font-size: clamp(3rem, 7vw, 7rem); }
-  h1 + p { color: var(--muted); max-width: 32rem; margin: 0 auto 2rem; text-wrap: balance; }
+  h1 + p {
+    color: var(--muted);
+    max-width: 32rem;
+    margin: 0 auto 2rem;
+    text-wrap: balance;
+  }
   .contacts {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
     max-width: 34rem;
     margin-inline: auto;
     place-items: start center;
@@ -49,13 +54,21 @@ const EmailTag = email ? 'a' : 'div';
     padding: .5rem;
     overflow-wrap: anywhere;
   }
-  .service :global(svg) { width: 28px; height: 28px; color: var(--rust); }
-  .service h2 { font-size: 1.5rem; line-height: 1.2; letter-spacing: normal; }
+  .service :global(svg) {
+    width: 28px;
+    height: 28px;
+    color: var(--rust);
+  }
+  .service h2 {
+    font-size: 1.5rem;
+    line-height: 1.2;
+    letter-spacing: normal;
+  }
   div.service span { color: var(--muted); }
-  a.service { transition: color .2s; }
+  a.service { transition: color var(--motion-fast) var(--ease-standard); }
   a.service:is(:hover, :focus-visible) { color: var(--rust); }
-  @media (max-width: 26rem) {
-    .contact-page { padding-block: 2.5rem; }
-    .contacts { grid-template-columns: 1fr; gap: 1.25rem; }
+  @media (min-width: 26.0625rem) {
+    .contact-page { padding-block: var(--section); }
+    .contacts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
   }
 </style>

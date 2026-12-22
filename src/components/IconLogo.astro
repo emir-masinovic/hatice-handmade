@@ -11,21 +11,24 @@ if (!Object.hasOwn(logos, site.logoVariant)) {
 const Logo = logos[site.logoVariant as keyof typeof logos];
 ---
 
-<a class="wordmark" href="/" aria-label={`${site.name} ${site.subtitle}`}>
+<a class="wordmark" href="/" aria-label={`${site.name} ${site.subtitle}`}
+  data-needle-motion={site.heirloomMotion && site.logoVariant === 'heirloom' ? '' : undefined}>
   <Logo aria-hidden="true" focusable="false" />
 </a>
 
 <style>
-  .wordmark {
-    display: block;
-    width: clamp(11rem, 20vw, 13rem);
-  }
+  .wordmark { display: block; width: 10.2rem; }
   .wordmark :global(svg) {
     display: block;
     width: 100%;
     height: auto;
   }
-  @media (max-width: 50rem) {
-    .wordmark { width: 10.2rem; }
+  @media (min-width: 50.0625rem) {
+    .wordmark { width: clamp(11rem, 20vw, 13rem); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-needle-motion]:is(:hover, :focus-visible) :global(#needle path) {
+      animation: needle-stitch var(--motion-needle) var(--ease-reveal);
+    }
   }
 </style>

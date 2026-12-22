@@ -1,0 +1,228 @@
+---
+import IconLogo from './IconLogo.astro';
+
+interface Props {
+  links: { href: string; label: string }[];
+}
+
+const { links } = Astro.props;
+---
+
+<script is:inline>
+  // Reserve the compact header before paint, with a fallback if enhancement fails.
+  document.documentElement.dataset.navPending = '';
+  document.addEventListener('DOMContentLoaded', () => {
+    delete document.documentElement.dataset.navPending;
+  }, { once: true });
+</script>
+
+<header>
+  <IconLogo />
+  <button class="menu-toggle" type="button" aria-label="Open navigation" aria-controls="main-navigation" aria-expanded="false">
+    <span aria-hidden="true"></span>
+    <span aria-hidden="true"></span>
+    <span aria-hidden="true"></span>
+  </button>
+  <div class="nav-panel">
+    <nav id="main-navigation" aria-label="Main">
+      {links.map(({ href, label }) => (
+        <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>{label}</a>
+      ))}
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle')!;
+  const header = toggle.closest('header')!;
+  const navigation = document.querySelector<HTMLElement>('#main-navigation')!;
+  const desktop = matchMedia('(min-width: 50.0625rem)');
+  const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+  let toggleHadFocus = false;
+  let navigationHadFocus = false;
+
+  function setOpen(open: boolean) {
+    if (open) header.dataset.menuAnimated = '';
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+    navigation.inert = !desktop.matches && !open;
+  }
+
+  toggle.addEventListener('click', () => setOpen(!isOpen()));
+  toggle.addEventListener('focus', () => { toggleHadFocus = true; });
+  toggle.addEventListener('blur', event => {
+    // Crossing the breakpoint can hide the toggle before the media query callback.
+    if (!desktop.matches || event.relatedTarget) toggleHadFocus = false;
+  });
+  navigation.addEventListener('focusin', () => { navigationHadFocus = true; });
+  navigation.addEventListener('focusout', event => {
+    if (desktop.matches || event.relatedTarget) navigationHadFocus = false;
+  });
+  header.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !isOpen()) return;
+    event.preventDefault();
+    toggle.focus();
+    setOpen(false);
+  });
+  header.addEventListener('click', event => {
+    if (event.target instanceof Element && event.target.closest('a')) setOpen(false);
+  });
+  header.addEventListener('focusout', event => {
+    if (event.relatedTarget instanceof Node && !header.contains(event.relatedTarget)) setOpen(false);
+  });
+  desktop.addEventListener('change', () => {
+    if (!desktop.matches && navigationHadFocus) {
+      toggle.focus();
+      navigationHadFocus = false;
+    }
+    setOpen(false);
+    if (desktop.matches && toggleHadFocus) {
+      const link = navigation.querySelector<HTMLElement>('[aria-current]') ?? navigation.querySelector('a');
+      link?.focus();
+      toggleHadFocus = false;
+    }
+  });
+  window.addEventListener('pageshow', () => setOpen(false));
+  setOpen(false);
+  header.dataset.menuReady = '';
+  delete document.documentElement.dataset.navPending;
+</script>
+
+<style>
+  header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    font-size: var(--text-nav);
+    letter-spacing: var(--tracking-link);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    min-height: var(--header-height);
+    padding-inline: max(var(--gutter), (100% - var(--content-max)) / 2);
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  :global(html:not([data-nav-pending])) header:not([data-menu-ready]) { position: relative; padding-block: .5rem; }
+  .menu-toggle { display: none; }
+
+  [data-menu-ready] .menu-toggle {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--tap-target);
+    height: var(--tap-target);
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .menu-toggle:is(:hover, [aria-expanded="true"]) { color: var(--rust); }
+
+  .menu-toggle {
+    span {
+      position: absolute;
+      width: 20px;
+      height: 1.5px;
+      border-radius: 1px;
+      background: currentColor;
+      transition: transform var(--motion-fast) var(--ease-standard), opacity var(--motion-fast) var(--ease-standard);
+    }
+    span:first-child { transform: translateY(-6px); }
+    span:last-child { transform: translateY(6px); }
+
+    &[aria-expanded="true"] {
+      span:first-child { transform: rotate(45deg); }
+      span:nth-child(2) { opacity: 0; }
+      span:last-child { transform: rotate(-45deg); }
+    }
+  }
+
+  .nav-panel { grid-column: 1 / -1; }
+  :global(html[data-nav-pending]) .nav-panel { display: none; }
+  [data-menu-ready] .nav-panel {
+    position: absolute;
+    grid-column: auto;
+    inset-block-start: 100%;
+    inset-inline: 0;
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+    box-shadow: 0 4px 8px rgba(48, 41, 32, 0.12);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-.5rem);
+  }
+  [data-menu-animated] .nav-panel {
+    transition:
+      transform var(--motion-menu) var(--ease-standard),
+      opacity var(--motion-menu) var(--ease-standard),
+      visibility 0s var(--motion-menu);
+  }
+
+  .menu-toggle[aria-expanded="true"] + .nav-panel {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  nav {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+    max-height: calc(100dvh - var(--header-height) - 1px);
+
+    a {
+      display: flex;
+      align-items: center;
+      min-height: var(--tap-target);
+      padding: .75rem var(--gutter);
+    }
+    a:is(:hover, :focus-visible, [aria-current]) { background: var(--linen); color: var(--rust); }
+    a:focus-visible { outline-offset: -4px; }
+  }
+
+  @media (min-width: 50.0625rem) {
+    header, :global(html:not([data-nav-pending])) header:not([data-menu-ready]) {
+      position: sticky;
+      padding-block: 0;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 1rem;
+    }
+    [data-menu-ready] .menu-toggle { display: none; }
+    .nav-panel, [data-menu-ready] .nav-panel, :global(html[data-nav-pending]) .nav-panel {
+      display: contents;
+      visibility: visible;
+      pointer-events: auto;
+      transition: none;
+    }
+    nav {
+      flex-direction: row;
+      gap: clamp(1.8rem, 3.5vw, 4rem);
+      max-height: none;
+      overflow: visible;
+
+      a {
+        display: block;
+        position: relative;
+        min-height: 0;
+        padding: .7rem 0;
+      }
+      a:is(:hover, :focus-visible, [aria-current]) { background: none; color: inherit; }
+      a[aria-current] { color: var(--rust); }
+      a:focus-visible { outline-offset: 5px; }
+      a::after {
+        content: '';
+        position: absolute;
+        inset: auto 0 .35rem;
+        height: 1px;
+        background: var(--rust);
+        transform: scaleX(0);
+        transition: transform var(--motion-link) var(--ease-standard);
+      }
+      a:is(:hover, :focus-visible, [aria-current])::after { transform: scaleX(1); }
+    }
+  }
+</style>
