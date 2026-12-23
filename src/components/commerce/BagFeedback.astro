@@ -1,0 +1,97 @@
+---
+import site from '../../data/site.json';
+import IconBag from '../IconBag.astro';
+
+const { mode, appearance, placement, notificationDurationMs, flightDurationMs } = site.commerce.feedback;
+---
+
+<div data-bag-feedback data-mode={mode} data-notification-ms={notificationDurationMs} data-flight-ms={flightDurationMs}>
+  <p class="bag-announcement" role="status" aria-atomic="true"></p>
+  <div class="bag-notification" data-appearance={appearance} data-placement={placement} inert>
+    <svg class="confirmation" aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4">
+      <circle cx="16" cy="16" r="14" />
+      <path d="m10 16 4 4 8-8" />
+    </svg>
+    <div>
+      <p class="notification-title" data-feedback-title></p>
+      <p class="notification-detail" data-feedback-detail></p>
+    </div>
+    <button type="button" class="notification-close" aria-label="Dismiss bag notification">×</button>
+  </div>
+  <span class="bag-flight" aria-hidden="true" hidden><IconBag /></span>
+</div>
+
+<style>
+  .bag-announcement {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .bag-notification {
+    position: fixed;
+    z-index: 4;
+    inset: auto max(.75rem, env(safe-area-inset-right)) max(.75rem, calc(env(safe-area-inset-bottom) + .5rem)) max(.75rem, env(safe-area-inset-left));
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--space-small);
+    padding: 1rem .75rem 1rem 1rem;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 8px 24px rgb(48 41 32 / .13);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(.5rem);
+    transition: opacity var(--motion-fast) var(--ease-standard),
+      transform var(--motion-fast) var(--ease-standard), visibility 0s var(--motion-fast);
+  }
+  .bag-notification[data-open] {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition-delay: 0s;
+  }
+  .bag-notification[data-appearance="ink"] {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .confirmation { width: 2rem; color: var(--rust); }
+  [data-appearance="ink"] .confirmation { color: var(--paper); }
+  .notification-title { font: 1.5rem/1.15 var(--serif); }
+  .notification-detail { margin-top: .25rem; font-size: .9rem; overflow-wrap: anywhere; }
+  .notification-close {
+    width: var(--tap-target);
+    height: var(--tap-target);
+    padding: 0;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    font: 1.5rem/1 var(--sans);
+  }
+  .notification-close:focus-visible { outline-color: currentColor; }
+
+  @media (min-width: 50.0625rem) {
+    .bag-notification { inset-inline-start: auto; inset-inline-end: var(--gutter); width: 23rem; }
+    .bag-notification[data-placement="bottom-left"] { inset-inline: var(--gutter) auto; }
+    .bag-notification[data-placement="top-right"] {
+      inset-block: calc(var(--header-height) + var(--space-small)) auto;
+    }
+  }
+  .bag-flight {
+    position: fixed;
+    z-index: 4;
+    top: 0;
+    left: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--rust);
+    color: var(--paper);
+    pointer-events: none;
+  }
+  .bag-flight:not([hidden]) { display: grid; place-items: center; }
+</style>

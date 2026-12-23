@@ -29,6 +29,12 @@ import IconBag from '../IconBag.astro';
     font-variant-numeric: tabular-nums;
   }
   .bag-toggle:is(:hover, :focus-visible) { color: var(--rust); }
+  @media (prefers-reduced-motion: no-preference) {
+    .bag-toggle svg[data-bag-pulse] { animation: bag-pulse var(--motion-menu) var(--ease-standard); }
+  }
+  @keyframes bag-pulse {
+    50% { transform: scale(1.16); }
+  }
 
   @media (min-width: 50.0625rem) {
     .bag-toggle { grid-column: 3; }

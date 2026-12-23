@@ -13,6 +13,9 @@ const { introduction } = home;
 const ratios = selected.map(({ primary }) => primary.width / primary.height);
 const columns = ratios.map(ratio => `${ratio}fr`).join(' ');
 const total = ratios.reduce((sum, ratio) => sum + ratio, 0);
+// sizes mirrors the wrapper's 100rem cap, gutters and the 2vw column gaps.
+const selectedWidth = 'min(100vw - 2 * clamp(1.35rem, 6vw, 8rem), 100rem)';
+const selectedGaps = (selected.length - 1) * 2;
 ---
 
 <SiteLayout title={home.title} description={home.description} photo={slides[0].photo}>
@@ -27,7 +30,7 @@ const total = ratios.reduce((sum, ratio) => sum + ratio, 0);
             <div class="portrait" style={{ '--ratio': ratios[index] }} data-photo-edge>
               <div class="portrait-crop">
                 <ResponsiveImage photo={piece.primary} reveal
-                  sizes={`(min-width: 48.0625rem) ${Math.ceil(84 * ratios[index] / total)}vw, min(88vw, 25rem, ${34 * ratios[index]}rem)`} />
+                  sizes={`(min-width: 48.0625rem) calc((${selectedWidth} - ${selectedGaps}vw) * ${ratios[index] / total}), min(88vw, 25rem, ${34 * ratios[index]}rem)`} />
               </div>
             </div>
             {piece.material && <p>{piece.material}</p>}

@@ -1,7 +1,13 @@
 ---
 import { bagProducts, currency, formatPrice, maxQuantity } from '../../data/commerce';
 import ResponsiveImage from '../images/ResponsiveImage.astro';
+import BagFeedback from './BagFeedback.astro';
 ---
+
+<div class="bag-notices">
+  <p role="status" data-bag-storage-notice></p>
+</div>
+<BagFeedback />
 
 <dialog id="shopping-bag" aria-labelledby="shopping-bag-title"
         data-currency={currency} data-max-quantity={maxQuantity}>
@@ -14,6 +20,7 @@ import ResponsiveImage from '../images/ResponsiveImage.astro';
   </header>
 
   <div class="bag-content">
+    <p class="bag-storage-notice" role="status" data-bag-storage-notice></p>
     <p data-bag-empty>Your bag is empty.</p>
     <ul class="bag-items" data-bag-items role="list" hidden>
       {bagProducts.map(piece => (
@@ -48,9 +55,13 @@ import ResponsiveImage from '../images/ResponsiveImage.astro';
 </dialog>
 
 <script>
+  import { createBagFeedback } from './bagFeedback';
+
   const dialog = document.querySelector<HTMLDialogElement>('#shopping-bag');
   const toggle = document.querySelector<HTMLButtonElement>('[data-bag-toggle]');
-  if (dialog && toggle && typeof dialog.showModal === 'function') {
+  const feedbackRoot = document.querySelector<HTMLElement>('[data-bag-feedback]');
+  if (dialog && toggle && feedbackRoot && typeof dialog.showModal === 'function') {
+    const feedback = createBagFeedback(feedbackRoot, toggle);
     const storageKey = 'loomora-development-bag';
     const maxQuantity = Number(dialog.dataset.maxQuantity);
     const formatter = new Intl.NumberFormat('en-GB', {
@@ -63,11 +74,13 @@ import ResponsiveImage from '../images/ResponsiveImage.astro';
     const subtotal = dialog.querySelector<HTMLElement>('[data-bag-subtotal]')!;
     const count = toggle.querySelector<HTMLElement>('[data-bag-count]')!;
     const closeButton = dialog.querySelector<HTMLButtonElement>('[data-bag-close]')!;
+    const storageNotices = document.querySelectorAll<HTMLElement>('[data-bag-storage-notice]');
     const addButtons = document.querySelectorAll<HTMLButtonElement>('[data-bag-add]');
     const rows = new Map(Array.from(dialog.querySelectorAll<HTMLElement>('[data-bag-item]'), row => [
       row.dataset.bagItem!,
       {
         row,
+        name: row.querySelector('h3')!.textContent,
         price: Number(row.dataset.price),
         quantity: row.querySelector<HTMLElement>('[data-bag-quantity]')!,
         decrease: row.querySelector<HTMLButtonElement>('[data-bag-change="-1"]')!,
@@ -75,14 +88,24 @@ import ResponsiveImage from '../images/ResponsiveImage.astro';
       },
     ]));
     const quantities = new Map<string, number>();
+    let hasUnsavedChanges = false;
+
+    function showStorageStatus(unavailable: boolean) {
+      const message = unavailable ? 'Your bag can’t be saved on this page. Changes may be lost when you leave.' : '';
+      for (const notice of storageNotices) notice.textContent = message;
+    }
 
     function syncFromStorage() {
+      // A stale snapshot must not replace edits whose write failed on this page.
+      if (hasUnsavedChanges) return;
       let saved: string | null;
       try {
         saved = localStorage.getItem(storageKey);
       } catch {
+        showStorageStatus(true);
         return;
       }
+      showStorageStatus(false);
       quantities.clear();
       if (saved === null) return;
 
@@ -112,6 +135,7 @@ import ResponsiveImage from '../images/ResponsiveImage.astro';
         item.quantity.textContent = String(quantity);
         item.decrease.setAttribute('aria-disabled', String(quantity <= 1));
         item.increase.setAttribute('aria-disabled', String(quantity >= maxQuantity));
+        item.increase.title = quantity >= maxQuantity ? `Maximum ${maxQuantity} per item` : '';
         itemCount += quantity;
         total += item.price * quantity;
       }
@@ -120,6 +144,14 @@ import ResponsiveImage from '../images/ResponsiveImage.astro';
       subtotal.textContent = formatter.format(total / 100);
       list.hidden = itemCount === 0;
       empty.hidden = itemCount !== 0;
+      for (const button of addButtons) {
+        const atLimit = (quantities.get(button.dataset.bagAdd!) ?? 0) >= maxQuantity;
+        const message = `Maximum ${maxQuantity} per item`;
+        button.setAttribute('aria-disabled', String(atLimit));
+        button.title = atLimit ? message : '';
+        if (atLimit) button.setAttribute('aria-description', message);
+        else button.removeAttribute('aria-description');
+      }
     }
 
     function setQuantity(id: string, quantity: number) {
@@ -127,25 +159,27 @@ import ResponsiveImage from '../images/ResponsiveImage.astro';
       else quantities.delete(id);
       try {
         localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries(quantities)));
+        hasUnsavedChanges = false;
       } catch {
-        // Keep the bag usable during this visit when storage is unavailable.
+        hasUnsavedChanges = true;
       }
+      showStorageStatus(hasUnsavedChanges);
       render();
     }
 
     for (const button of addButtons) {
       const id = button.dataset.bagAdd!;
-      if (!rows.has(id)) continue;
+      const item = rows.get(id);
+      if (!item) continue;
       button.disabled = false;
-      const label = button.textContent;
-      let feedbackTimer: number | undefined;
       button.addEventListener('click', () => {
         const quantity = quantities.get(id) ?? 0;
-        if (quantity >= maxQuantity) return;
+        if (quantity >= maxQuantity) {
+          feedback.atLimit(button, maxQuantity);
+          return;
+        }
         setQuantity(id, quantity + 1);
-        button.textContent = 'Added to bag';
-        window.clearTimeout(feedbackTimer);
-        feedbackTimer = window.setTimeout(() => { button.textContent = label; }, 1500);
+        feedback.added(button, item.name, quantity + 1, maxQuantity);
       });
     }
 
@@ -177,6 +211,23 @@ import ResponsiveImage from '../images/ResponsiveImage.astro';
 </script>
 
 <style>
+  .bag-notices {
+    position: fixed;
+    inset-block-start: calc(var(--header-height) + var(--space-small));
+    inset-inline-end: var(--gutter);
+    z-index: 3;
+    width: min(24rem, 100% - 2 * var(--gutter));
+    pointer-events: none;
+    font-size: .9rem;
+
+    p:not(:empty) {
+      margin-bottom: .4rem;
+      padding: .5rem .75rem;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+    }
+  }
+  .bag-storage-notice:not(:empty) { margin-bottom: var(--space-small); }
   :global(html:has(#shopping-bag[open])) { overflow: hidden; scrollbar-gutter: stable; }
   #shopping-bag {
     position: fixed;
@@ -226,7 +277,7 @@ import ResponsiveImage from '../images/ResponsiveImage.astro';
     gap: var(--space-small);
     padding-block: var(--space-small);
   }
-  .bag-items li:not([hidden]) + li:not([hidden]) { border-top: 1px solid var(--rule); }
+  .bag-items li:not([hidden]) ~ li:not([hidden]) { border-top: 1px solid var(--rule); }
   .bag-thumbnail { aspect-ratio: 4 / 5; background: var(--linen); }
   .bag-thumbnail :global(img) { height: 100%; object-fit: cover; }
   .bag-item-details h3 { font-size: 1.35rem; line-height: 1.15; }
@@ -281,6 +332,11 @@ import ResponsiveImage from '../images/ResponsiveImage.astro';
     border: 1px solid var(--rule);
     background: var(--paper);
     color: var(--muted);
+  }
+
+  @media (max-height: 32rem) {
+    .bag-header, .bag-footer { padding-block: var(--space-small); }
+    .bag-footer { gap: .35rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {

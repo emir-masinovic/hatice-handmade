@@ -33,7 +33,14 @@
   "imageHover": "draw",
   "collectionsBackground": "soft-linen",
   "commerce": {
-    "enabled": true
+    "enabled": true,
+    "feedback": {
+      "mode": "fly-to-bag",
+      "appearance": "ink",
+      "placement": "bottom-right",
+      "notificationDurationMs": 3000,
+      "flightDurationMs": 1500
+    }
   },
   "_availableImageReveals": ["none", "fade", "fly-in", "mask"],
   "brandedIntroduction": {
