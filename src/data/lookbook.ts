@@ -4,6 +4,7 @@ import { resolvePhoto, type Photo } from '../components/images/photos';
 
 interface Piece {
   id: string;
+  category: 'bags' | 'clothing';
   name: string;
   featured: boolean;
   editorial: { headline: string; emphasis: string; description: string };
@@ -14,16 +15,21 @@ interface Piece {
 }
 
 const { viewer } = collection;
-const pieces: Piece[] = collection.pieces;
+if (!Array.isArray(collection.pieces) || !collection.pieces.length) {
+  throw new Error('collections.json needs at least one piece.');
+}
+
+const pieces: Piece[] = collection.pieces.map(piece => {
+  if (piece?.category !== 'bags' && piece?.category !== 'clothing') {
+    throw new Error(`collections.json, ${piece?.id}: set category to bags or clothing.`);
+  }
+  return { ...piece, category: piece.category };
+});
 for (const key of ['open', 'previous', 'next', 'close', 'error'] as const) {
   if (typeof viewer?.[key] !== 'string' || !viewer[key].trim()) {
     throw new Error(`collections.json: provide text for viewer.${key}.`);
   }
 }
-if (!Array.isArray(pieces) || !pieces.length) {
-  throw new Error('collections.json needs at least one piece.');
-}
-
 const ids = new Set<string>();
 const photos = new Map<string, { piece: Piece; photo: Photo }>();
 for (const [index, piece] of pieces.entries()) {
@@ -81,4 +87,7 @@ if (!Array.isArray(home.carousel) || !home.carousel.length ||
 
 export const selected = pieces.filter(piece => piece.featured);
 export const slides = home.carousel.map(findPhoto);
-export default { ...collection, pieces };
+const collectionOrder = (['bags', 'clothing'] as const).flatMap(category =>
+  pieces.filter(piece => piece.category === category)
+);
+export default { ...collection, pieces: collectionOrder };

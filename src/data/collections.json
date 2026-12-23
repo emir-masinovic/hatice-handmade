@@ -4,12 +4,11 @@
   "indexLabel": "Skip to a piece",
   "contactLink": "Get in touch",
   "editorialBanner": {
-    "enabled": false,
-    "afterPiece": "square-motif-sleeveless-top",
-    "image": "tan-openwork-bag-handle-detail.jpeg",
-    "headline": "A closer",
-    "emphasis": "look.",
-    "overlay": 0.2
+    "enabled": true,
+    "image": "https://ik.imagekit.io/haticehandmade/collections/square-motif-sleeveless-top/square-motif-sleeveless-top-side-detail.jpeg?tr=w-1600,h-500,cm-extract,fo-center",
+    "headline": "Woven with care,",
+    "emphasis": "made to wear.",
+    "overlay": 0.3
   },
   "viewer": {
     "open": "Enlarge",
@@ -21,6 +20,7 @@
   "pieces": [
     {
       "id": "tan-openwork-bag",
+      "category": "bags",
       "name": "Natural Crochet Tote",
       "featured": true,
       "editorial": {
@@ -61,6 +61,7 @@
     },
     {
       "id": "square-motif-sleeveless-top",
+      "category": "clothing",
       "name": "Mosaic Top",
       "featured": true,
       "editorial": {
@@ -87,6 +88,7 @@
     },
     {
       "id": "cream-floral-openwork-bag",
+      "category": "bags",
       "name": "Floral Clasp Bag",
       "featured": true,
       "editorial": {
@@ -134,6 +136,7 @@
     },
     {
       "id": "black-ribbed-bag",
+      "category": "bags",
       "name": "Noir Bag",
       "featured": false,
       "editorial": {
@@ -174,6 +177,7 @@
     },
     {
       "id": "cream-ribbed-bag",
+      "category": "bags",
       "name": "Cream Ribbed Bag",
       "featured": false,
       "editorial": {

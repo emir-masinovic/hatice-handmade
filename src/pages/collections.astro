@@ -4,13 +4,19 @@ import IconArrow from '../components/IconArrow.astro';
 import ResponsiveImage from '../components/images/ResponsiveImage.astro';
 import { collectionPrimarySizes, imageKitUrl, type Photo } from '../components/images/photos';
 import PhotoViewer from '../components/collections/PhotoViewer.astro';
-import lookbook, { aboutPhoto } from '../data/lookbook';
+import lookbook, { findPhoto } from '../data/lookbook';
+import site from '../data/site.json';
 
 const { pieces, viewer, editorialBanner } = lookbook;
-if (editorialBanner.enabled && !pieces.slice(0, -1).some(piece => piece.id === editorialBanner.afterPiece)) {
-  throw new Error('Set editorialBanner.afterPiece to the ID of a product followed by another product.');
+const { collectionsBackground } = site;
+if (!['subtle', 'soft-linen', 'linen'].includes(collectionsBackground)) {
+  throw new Error('Set collectionsBackground in site.json to subtle, soft-linen or linen.');
 }
-const bannerPhoto = editorialBanner.enabled ? aboutPhoto(editorialBanner.image) : undefined;
+const bannerImage = editorialBanner.enabled ? editorialBanner.image : undefined;
+const externalBannerUrl = bannerImage && /^https:\/\//i.test(bannerImage) && URL.canParse(bannerImage)
+  ? bannerImage
+  : undefined;
+const bannerPhoto = bannerImage && !externalBannerUrl ? findPhoto(bannerImage).photo : undefined;
 const fullView = (photo: Photo) => imageKitUrl(photo.src, Math.min(photo.width, 2400));
 const thumbnailSizes = '(min-width: 60rem) min(22vw, 17rem), (min-width: 36rem) 29vw, 43vw';
 ---
@@ -27,47 +33,51 @@ const thumbnailSizes = '(min-width: 60rem) min(22vw, 17rem), (min-width: 36rem) 
 
   {pieces.map((piece, index) => (
     <>
-      <article class="wrap product" id={piece.id}>
-        <h2>{piece.name}</h2>
-        <div class:list={['composition', { reverse: index % 2 === 1 }]}>
-          <a class="scene" data-photo={piece.primary.view} href={fullView(piece.primary)} data-photo-link
-             style={{ '--ratio': piece.primary.width / piece.primary.height }}
-             aria-label={`${viewer.open} ${piece.name} — ${piece.primary.view}`}>
-            <div data-photo-edge>
-              <ResponsiveImage photo={piece.primary} priority={index === 0} reveal sizes={collectionPrimarySizes(piece.primary)} />
-            </div>
-          </a>
-          <div class="editorial">
-            <h3>{piece.editorial.headline} <em>{piece.editorial.emphasis}</em></h3>
-            <p>{piece.editorial.description}</p>
-            {piece.material && <p class="label">{piece.material}</p>}
-            {piece.detail && <p>{piece.detail}</p>}
-          </div>
-        </div>
-        {piece.supporting.length > 0 && (
-          <ul class="details" role="list">
-            {piece.supporting.map(photo => (
-              <li>
-                <a data-photo={photo.view} href={fullView(photo)} data-photo-link
-                   aria-label={`${viewer.open} ${piece.name} — ${photo.view}`}>
-                  <figure>
-                    <div class="thumbnail" data-photo-edge>
-                      <ResponsiveImage photo={photo} reveal sizes={thumbnailSizes} />
-                    </div>
-                    <figcaption>{photo.view}</figcaption>
-                  </figure>
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
-      </article>
-      {bannerPhoto && piece.id === editorialBanner.afterPiece && (
-        <aside class="interlude" style={{ '--interlude-overlay': editorialBanner.overlay }}>
-          <ResponsiveImage photo={bannerPhoto} sizes="100vw" decorative />
+      {(bannerPhoto || externalBannerUrl) && piece.category === 'clothing' && pieces[index - 1]?.category === 'bags' && (
+        <aside class="interlude" aria-label="Clothing" style={{ '--interlude-overlay': editorialBanner.overlay }}>
+          {externalBannerUrl
+            ? <img src={externalBannerUrl} alt="" loading="lazy" decoding="async" />
+            : bannerPhoto && <ResponsiveImage photo={bannerPhoto} sizes="100vw" decorative />}
           <p>{editorialBanner.headline} <em>{editorialBanner.emphasis}</em></p>
         </aside>
       )}
+      <article class="product" id={piece.id} data-background={index % 2 === 1 ? collectionsBackground : 'paper'}>
+        <div class="wrap">
+          <h2>{piece.name}</h2>
+          <div class:list={['composition', { reverse: index % 2 === 1 }]}>
+            <a class="scene" data-photo={piece.primary.view} href={fullView(piece.primary)} data-photo-link
+               style={{ '--ratio': piece.primary.width / piece.primary.height }}
+               aria-label={`${viewer.open} ${piece.name} — ${piece.primary.view}`}>
+              <div data-photo-edge>
+                <ResponsiveImage photo={piece.primary} priority={index === 0} reveal sizes={collectionPrimarySizes(piece.primary)} />
+              </div>
+            </a>
+            <div class="editorial">
+              <h3>{piece.editorial.headline} <em>{piece.editorial.emphasis}</em></h3>
+              <p>{piece.editorial.description}</p>
+              {piece.material && <p class="label">{piece.material}</p>}
+              {piece.detail && <p>{piece.detail}</p>}
+            </div>
+          </div>
+          {piece.supporting.length > 0 && (
+            <ul class="details" role="list">
+              {piece.supporting.map(photo => (
+                <li>
+                  <a data-photo={photo.view} href={fullView(photo)} data-photo-link
+                     aria-label={`${viewer.open} ${piece.name} — ${photo.view}`}>
+                    <figure>
+                      <div class="thumbnail" data-photo-edge>
+                        <ResponsiveImage photo={photo} reveal sizes={thumbnailSizes} />
+                      </div>
+                      <figcaption>{photo.view}</figcaption>
+                    </figure>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </article>
     </>
   ))}
   <div class="wrap contact">
@@ -102,10 +112,12 @@ const thumbnailSizes = '(min-width: 60rem) min(22vw, 17rem), (min-width: 36rem) 
     }
   }
   .product {
-    border-top: 1px solid var(--rule);
     padding-block: clamp(2.75rem, 6vw, 7rem);
+    background: var(--paper);
   }
-  .product:first-of-type { border-top: 0; }
+  .product[data-background="subtle"] { background: #f7f4ed; }
+  .product[data-background="soft-linen"] { background: #f5f1e8; }
+  .product[data-background="linen"] { background: var(--linen); }
   h2 {
     margin-bottom: clamp(1.75rem, 4vw, 4rem);
     text-align: center;
@@ -183,6 +195,7 @@ const thumbnailSizes = '(min-width: 60rem) min(22vw, 17rem), (min-width: 36rem) 
   .interlude {
     position: relative;
     isolation: isolate;
+    overflow: clip;
     display: grid;
     place-items: center;
     min-height: clamp(15rem, 34vw, 31rem);
@@ -192,19 +205,40 @@ const thumbnailSizes = '(min-width: 60rem) min(22vw, 17rem), (min-width: 36rem) 
     :global(img), &::after {
       position: absolute;
       inset: 0;
-      z-index: -1;
     }
-    :global(img) { height: 100%; object-fit: cover; }
+    :global(img) {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -2;
+    }
     &::after {
+      z-index: -1;
       content: '';
       background: var(--ink);
       opacity: var(--interlude-overlay);
     }
     p {
       padding: .75em 1em;
-      background: var(--paper);
+      color: var(--paper);
       font: clamp(1.65rem, 4vw, 3.75rem)/1.15 var(--serif);
       text-align: center;
+
+      em { color: inherit; }
+    }
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .interlude {
+        view-timeline-name: --collections-banner;
+
+        :global(img) {
+          inset-block: -30% auto;
+          height: 160%;
+          animation: banner-drift linear both;
+          animation-timeline: --collections-banner;
+        }
+      }
     }
   }
   .contact { text-align: center; padding-bottom: var(--section); }
