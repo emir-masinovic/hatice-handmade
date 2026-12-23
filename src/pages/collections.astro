@@ -7,6 +7,10 @@ import PhotoViewer from '../components/collections/PhotoViewer.astro';
 import lookbook, { findPhoto } from '../data/lookbook';
 import site from '../data/site.json';
 
+const PurchaseControls = import.meta.env.DEV && site.commerce.enabled
+  ? (await import('../components/commerce/PurchaseControls.astro')).default
+  : undefined;
+
 const { pieces, viewer, editorialBanner } = lookbook;
 const { collectionsBackground } = site;
 if (!['subtle', 'soft-linen', 'linen'].includes(collectionsBackground)) {
@@ -76,6 +80,7 @@ const thumbnailSizes = '(min-width: 60rem) min(22vw, 17rem), (min-width: 36rem) 
               ))}
             </ul>
           )}
+          {PurchaseControls && <PurchaseControls productId={piece.id} />}
         </div>
       </article>
     </>

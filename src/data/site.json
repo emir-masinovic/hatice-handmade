@@ -32,6 +32,9 @@
   "imageReveal": "fly-in",
   "imageHover": "draw",
   "collectionsBackground": "soft-linen",
+  "commerce": {
+    "enabled": true
+  },
   "_availableImageReveals": ["none", "fade", "fly-in", "mask"],
   "brandedIntroduction": {
     "enabled": false,

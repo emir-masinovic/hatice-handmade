@@ -1,0 +1,10 @@
+{
+  "currency": "TRY",
+  "products": {
+    "tan-openwork-bag": { "unitPriceMinor": 185000 },
+    "cream-floral-openwork-bag": { "unitPriceMinor": 210000 },
+    "black-ribbed-bag": { "unitPriceMinor": 195000 },
+    "cream-ribbed-bag": { "unitPriceMinor": 175000 },
+    "square-motif-sleeveless-top": { "unitPriceMinor": 245000 }
+  }
+}

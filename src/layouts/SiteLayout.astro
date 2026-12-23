@@ -8,6 +8,10 @@ import ImageReveal from '../components/images/ImageReveal.astro';
 import ProgressivePhotos from '../components/images/ProgressivePhotos.astro';
 import { resolvePhoto, type Photo } from '../components/images/photos';
 
+const commerceEnabled = import.meta.env.DEV && site.commerce.enabled;
+const BagButton = commerceEnabled ? (await import('../components/commerce/BagButton.astro')).default : undefined;
+const ShoppingBag = commerceEnabled ? (await import('../components/commerce/ShoppingBag.astro')).default : undefined;
+
 interface Props {
   title: string;
   description: string;
@@ -78,7 +82,9 @@ const pageTitle = current && current.href !== '/' ? `${current.label} | ${brand}
   <body>
     {site.brandedIntroduction.enabled && <BrandedIntroduction />}
     <a href="#main" class="skip">{site.skip}</a>
-    <Navbar links={links} />
+    <Navbar links={links}>
+      <Fragment slot="actions">{BagButton && <BagButton />}</Fragment>
+    </Navbar>
     <main id="main">
       <slot />
     </main>
@@ -91,6 +97,7 @@ const pageTitle = current && current.href !== '/' ? `${current.label} | ${brand}
     )}
     {site.imageReveal !== 'none' && <ImageReveal />}
     {(site.progressivePhotos || (site.prefetchCollections && Astro.url.pathname === '/')) && <ProgressivePhotos />}
+    {ShoppingBag && <ShoppingBag />}
   </body>
 </html>
 

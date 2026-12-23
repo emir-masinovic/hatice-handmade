@@ -1,0 +1,36 @@
+---
+import IconBag from '../IconBag.astro';
+---
+
+<button type="button" class="bag-toggle" data-bag-toggle disabled
+        aria-label="Shopping bag, 0 items" aria-haspopup="dialog" aria-controls="shopping-bag">
+  <IconBag />
+  <span data-bag-count aria-hidden="true">0</span>
+</button>
+
+<style is:global>
+  @media (width < 50.0625rem) {
+    header:has(> .bag-toggle) { grid-template-columns: minmax(0, 1fr) auto auto; }
+  }
+
+  .bag-toggle {
+    grid-area: 1 / 2;
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .3rem;
+    min-width: var(--tap-target);
+    min-height: var(--tap-target);
+    padding: 0 .35rem;
+    border: 0;
+    background: transparent;
+    font-size: .8rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .bag-toggle:is(:hover, :focus-visible) { color: var(--rust); }
+
+  @media (min-width: 50.0625rem) {
+    .bag-toggle { grid-column: 3; }
+  }
+</style>
