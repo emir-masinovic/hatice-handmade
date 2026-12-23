@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import site from '../data/site.json';
 import Navbar from '../components/Navbar.astro';
+import Typography from '../components/Typography.astro';
 import BrandedIntroduction from '../components/BrandedIntroduction.astro';
 import ImageReveal from '../components/images/ImageReveal.astro';
 import ProgressivePhotos from '../components/images/ProgressivePhotos.astro';
@@ -45,6 +46,7 @@ const pageTitle = current && current.href !== '/' ? `${current.label} | ${brand}
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Typography />
     {transition && (
       <>
         <link rel="expect" href="#page-content-ready" blocking="render" media="(prefers-reduced-motion: no-preference)" />

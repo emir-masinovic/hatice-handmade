@@ -1,0 +1,41 @@
+---
+import site from '../data/site.json';
+import families from '../assets/fonts/faces.json';
+
+const fontUrls = import.meta.glob<string>(['@selected-serif/*.woff2', '@selected-sans/*.woff2'], {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+const styles: string[] = [];
+
+for (const group of ['serif', 'sans'] as const) {
+  const slug = site.typography[group];
+  if (slug === 'system') continue;
+
+  const family = Object.hasOwn(families, slug) ? families[slug as keyof typeof families] : undefined;
+  if (!family || family.group !== group) {
+    throw new Error(`Set typography.${group} to system or a supported ${group} font.`);
+  }
+
+  styles.push(`:root { --selected-${group}: "${family.name}", var(--system-${group}); }`);
+  for (const { file, style, weight, range } of family.faces) {
+    const path = `/src/assets/fonts/${slug}/${file}`;
+    // Vite serves source files in dev, where site.json can change after aliases are resolved.
+    const url = import.meta.env.DEV
+      ? `${import.meta.env.BASE_URL.replace(/\/$/, '')}${path}`
+      : fontUrls[path];
+    if (!url) throw new Error(`Missing WOFF2 file for ${family.name}: ${file}`);
+    styles.push(`@font-face {
+      font-family: "${family.name}";
+      src: url("${url}") format("woff2");
+      font-style: ${style};
+      font-weight: ${weight};
+      font-display: swap;
+      unicode-range: ${range};
+    }`);
+  }
+}
+---
+
+{styles.length > 0 && <style is:inline set:html={styles.join('\n')} />}

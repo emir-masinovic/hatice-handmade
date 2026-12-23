@@ -2,6 +2,32 @@
   "name": "Loomora",
   "subtitle": "Craftt",
   "logoVariant": "selvedge",
+  "typography": {
+    "serif": "gilda-display",
+    "_availableSerifVariants": [
+      "gilda-display",
+      "cormorant-garamond",
+      "eb-garamond",
+      "lora",
+      "prata",
+      "fraunces",
+      "libre-baskerville",
+      "playfair-display",
+      "bodoni-moda"
+    ],
+    "sans": "raleway",
+    "_availableSansVariants": [
+      "jost",
+      "dm-sans",
+      "manrope",
+      "raleway",
+      "montserrat",
+      "inter",
+      "lato",
+      "nunito-sans",
+      "source-sans-3"
+    ]
+  },
   "_availableLogoVariants": ["heirloom", "selvedge", "lattice"],
   "imageReveal": "fly-in",
   "imageHover": "draw",

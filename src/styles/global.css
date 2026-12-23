@@ -26,8 +26,10 @@
   --rust: #914327;
   --rule: #d7cfc2;
   --scroll-thumb: #867665;
-  --serif: "Times New Roman", Times, "Liberation Serif", serif;
-  --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --system-serif: "Times New Roman", Times, "Liberation Serif", serif;
+  --system-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --serif: var(--selected-serif, var(--system-serif));
+  --sans: var(--selected-sans, var(--system-sans));
   --gutter: clamp(1.35rem, 6vw, 8rem);
   --section: clamp(3.5rem, 7vw, 8rem);
   --content-max: 100rem;
@@ -35,9 +37,9 @@
   --tap-target: 44px;
   --space-small: .75rem;
   --space-medium: 1.5rem;
-  --text-nav: .91rem;
-  --text-secondary: .92rem;
-  --tracking-link: .02em;
+  --text-nav: 1rem;
+  --text-secondary: 1rem;
+  --tracking-link: 0.02em;
   --ease-standard: ease;
   --motion-fast: 200ms;
   --motion-menu: 220ms;
@@ -115,7 +117,7 @@ h3 {
   font-family: var(--serif);
   font-weight: 400;
   line-height: 1.03;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.01em;
 }
 h1 {
   font-size: clamp(3.6rem, 6.8vw, 7.5rem);
@@ -148,7 +150,7 @@ p {
   gap: 1rem;
   padding-block: 0.55rem;
   border-bottom: 1px solid currentColor;
-  font-size: 0.88rem;
+  font-size: 0.83rem;
   letter-spacing: var(--tracking-link);
   line-height: 1.45;
 }

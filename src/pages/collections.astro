@@ -174,7 +174,11 @@ const thumbnailSizes = '(min-width: 60rem) min(22vw, 17rem), (min-width: 36rem) 
   }
   .thumbnail { aspect-ratio: 4 / 3; }
   .thumbnail :global(img) { height: 100%; object-fit: cover; }
-  figcaption { margin-top: .45rem; }
+  figcaption {
+    font-size: 0.9rem;
+    text-align: center;
+    margin-top: 0.5rem;
+  }
   .details a:is(:hover, :focus-visible) { color: var(--rust); }
   .interlude {
     position: relative;
