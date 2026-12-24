@@ -102,7 +102,7 @@ import { viewer } from '../../data/collections.json';
     max-width: none;
     max-height: none;
     background: transparent;
-    color: var(--paper);
+    color: #faf8f2;
   }
   .viewer::backdrop { background: #211c17f7; }
   .viewer[open] {
@@ -144,6 +144,6 @@ import { viewer } from '../../data/collections.json';
     font-size: 1.9rem;
     line-height: 1;
   }
-  button:hover { background: var(--muted); }
+  button:hover { background: var(--viewer-hover, var(--muted)); }
   .previous :global(svg) { transform: rotate(180deg); }
 </style>

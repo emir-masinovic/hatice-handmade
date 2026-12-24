@@ -26,7 +26,10 @@ const { links } = Astro.props;
   <div class="nav-panel">
     <nav id="main-navigation" aria-label="Main">
       {links.map(({ href, label }) => (
-        <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>{label}</a>
+        <>
+          <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>{label}</a>
+          {href === '/' && <slot name="mobile-actions" />}
+        </>
       ))}
     </nav>
   </div>
@@ -109,9 +112,8 @@ const { links } = Astro.props;
   .menu-toggle { display: none; }
 
   [data-menu-ready] .menu-toggle {
-    position: relative;
     display: grid;
-    place-items: center;
+    place-items: center end;
     width: var(--tap-target);
     height: var(--tap-target);
     padding: 0;
@@ -122,7 +124,7 @@ const { links } = Astro.props;
 
   .menu-toggle {
     span {
-      position: absolute;
+      grid-area: 1 / 1;
       width: 20px;
       height: 1.5px;
       border-radius: 1px;

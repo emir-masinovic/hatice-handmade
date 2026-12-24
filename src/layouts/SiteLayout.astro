@@ -8,6 +8,8 @@ import ImageReveal from '../components/images/ImageReveal.astro';
 import ProgressivePhotos from '../components/images/ProgressivePhotos.astro';
 import { resolvePhoto, type Photo } from '../components/images/photos';
 
+const ThemeToggle = import.meta.env.DEV ? (await import('../components/ThemeToggle.astro')).default : undefined;
+const themeDefault = site.theme === 'dark' ? 'dark' : 'light';
 const commerceEnabled = import.meta.env.DEV && site.commerce.enabled;
 const BagButton = commerceEnabled ? (await import('../components/commerce/BagButton.astro')).default : undefined;
 const ShoppingBag = commerceEnabled ? (await import('../components/commerce/ShoppingBag.astro')).default : undefined;
@@ -50,6 +52,109 @@ const pageTitle = current?.href === '/' ? brand : `${current?.label ?? title} | 
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {import.meta.env.DEV && (
+      <>
+        <script define:vars={{ themeDefault }}>
+          const root = document.documentElement;
+          const storageKey = 'loomora-theme';
+          let theme = themeDefault;
+
+          function applyTheme(nextTheme) {
+            theme = nextTheme;
+            root.dataset.loomoraTheme = theme;
+            document.querySelector('[data-theme-toggle="desktop"]')?.setAttribute('aria-pressed', String(theme === 'dark'));
+            document.querySelector('[data-theme-toggle="mobile"]')
+              ?.setAttribute('aria-label', theme === 'dark' ? 'Light mode' : 'Dark mode');
+          }
+
+          function restoreTheme() {
+            try {
+              const saved = localStorage.getItem(storageKey);
+              applyTheme(saved === 'light' || saved === 'dark' ? saved : themeDefault);
+            } catch {
+              applyTheme(theme);
+            }
+          }
+
+          restoreTheme();
+          document.addEventListener('DOMContentLoaded', () => applyTheme(theme), { once: true });
+          window.addEventListener('pageshow', event => {
+            if (event.persisted) restoreTheme();
+          });
+          document.addEventListener('click', event => {
+            if (!(event.target instanceof Element) || !event.target.closest('[data-theme-toggle]')) return;
+            applyTheme(theme === 'dark' ? 'light' : 'dark');
+            try {
+              localStorage.setItem(storageKey, theme);
+            } catch {
+              // The current page can still switch themes when storage is unavailable.
+            }
+          });
+        </script>
+        <style is:inline id="experimental-dark-theme">
+          :root[data-loomora-theme="dark"] {
+            color-scheme: dark;
+            --paper: #24211d;
+            --linen: #302b25;
+            --ink: #eee5d7;
+            --rust: #ce9677;
+            --muted: #bcad9c;
+            --rule: #62564a;
+            --scroll-thumb: #9a8774;
+            --selection-background: #694936;
+            --collection-subtle: #28241f;
+            --collection-soft-linen: #2c2722;
+            --bag-backdrop: #16130fcc;
+            --viewer-hover: #54473a;
+          }
+          [data-loomora-theme="dark"] .wordmark svg [fill="#302920"] { fill: var(--ink); }
+          [data-loomora-theme="dark"] .wordmark svg [stroke="#302920"] { stroke: var(--ink); }
+          [data-loomora-theme="dark"] .wordmark svg [fill="#914327"] { fill: var(--rust); }
+          [data-loomora-theme="dark"] .wordmark svg [stroke="#914327"] { stroke: var(--rust); }
+          [data-theme-toggle] {
+            min-height: var(--tap-target);
+            border: 0;
+            background: transparent;
+          }
+          [data-theme-toggle]:is(:hover, :focus-visible) { color: var(--rust); }
+          [data-theme-toggle] .sun-icon { display: none; }
+          [data-loomora-theme="dark"] [data-theme-toggle] .sun-icon { display: block; }
+          [data-loomora-theme="dark"] [data-theme-toggle] .moon-icon { display: none; }
+          [data-theme-toggle="desktop"] { display: none; }
+          @media (width < 50.0625rem) {
+            #main-navigation:has(> [data-theme-toggle="mobile"]) {
+              display: grid;
+              grid-template-columns: minmax(0, 1fr) var(--tap-target) var(--gutter);
+            }
+            #main-navigation:has(> [data-theme-toggle="mobile"]) > a { grid-column: 1 / -1; }
+            #main-navigation:has(> [data-theme-toggle="mobile"]) > a:first-child { grid-area: 1 / 1; }
+            [data-theme-toggle="mobile"] {
+              grid-area: 1 / 2;
+              display: grid;
+              place-items: center end;
+              padding: 0;
+            }
+            [data-theme-toggle="mobile"]:focus-visible { outline-offset: -4px; }
+            #main-navigation:has(> [data-theme-toggle="mobile"]) > a:first-child:is(:hover, :focus-visible, [aria-current]) + button {
+              background: var(--linen);
+            }
+          }
+          @media (min-width: 50.0625rem) {
+            [data-theme-toggle="mobile"] { display: none; }
+            [data-theme-toggle="desktop"] {
+              grid-area: 1 / 3;
+              justify-self: end;
+              display: grid;
+              place-items: center;
+              width: var(--tap-target);
+              height: var(--tap-target);
+              padding: 0;
+            }
+            header:has(> [data-theme-toggle]) > .bag-toggle { margin-inline-end: var(--tap-target); }
+          }
+        </style>
+      </>
+    )}
     <Typography />
     {transition && (
       <>
@@ -83,7 +188,13 @@ const pageTitle = current?.href === '/' ? brand : `${current?.label ?? title} | 
     {site.brandedIntroduction.enabled && <BrandedIntroduction />}
     <a href="#main" class="skip">{site.skip}</a>
     <Navbar links={links}>
-      <Fragment slot="actions">{BagButton && <BagButton />}</Fragment>
+      <Fragment slot="mobile-actions">
+        {ThemeToggle && <ThemeToggle placement="mobile" dark={themeDefault === 'dark'} />}
+      </Fragment>
+      <Fragment slot="actions">
+        {BagButton && <BagButton />}
+        {ThemeToggle && <ThemeToggle placement="desktop" dark={themeDefault === 'dark'} />}
+      </Fragment>
     </Navbar>
     <main id="main">
       <slot />

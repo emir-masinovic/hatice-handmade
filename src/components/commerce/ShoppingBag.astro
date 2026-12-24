@@ -214,7 +214,7 @@ const prices = Object.fromEntries(bagProducts.map(piece => [piece.id, piece.unit
     grid-template-rows: auto minmax(0, 1fr) auto;
     animation: bag-slide-in var(--motion-menu) var(--ease-standard) both;
   }
-  #shopping-bag::backdrop { background: #30292080; }
+  #shopping-bag::backdrop { background: var(--bag-backdrop, #30292080); }
 
   .bag-header, .bag-content, .bag-footer { padding: var(--space-medium) clamp(1rem, 5vw, 2rem); }
   .bag-header, .bag-subtotal {

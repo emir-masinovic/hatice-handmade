@@ -170,8 +170,8 @@ const thumbnailSizes = '(min-width: 60rem) min(22vw, 17rem), (min-width: 36rem) 
     padding-block: clamp(2.75rem, 6vw, 7rem);
     background: var(--paper);
   }
-  .product[data-background="subtle"] { background: #f7f4ed; }
-  .product[data-background="soft-linen"] { background: #f5f1e8; }
+  .product[data-background="subtle"] { background: var(--collection-subtle, #f7f4ed); }
+  .product[data-background="soft-linen"] { background: var(--collection-soft-linen, #f5f1e8); }
   .product[data-background="linen"] { background: var(--linen); }
   h2 {
     margin-bottom: clamp(1.75rem, 4vw, 4rem);
@@ -285,7 +285,7 @@ const thumbnailSizes = '(min-width: 60rem) min(22vw, 17rem), (min-width: 36rem) 
     place-items: center;
     min-height: clamp(15rem, 34vw, 31rem);
     padding: var(--gutter);
-    background: var(--ink);
+    background: #302920;
 
     :global(img), &::after {
       position: absolute;
@@ -300,12 +300,12 @@ const thumbnailSizes = '(min-width: 60rem) min(22vw, 17rem), (min-width: 36rem) 
     &::after {
       z-index: -1;
       content: '';
-      background: var(--ink);
+      background: #302920;
       opacity: var(--interlude-overlay);
     }
     p {
       padding: .75em 1em;
-      color: var(--paper);
+      color: #faf8f2;
       font: clamp(1.65rem, 4vw, 3.75rem)/1.15 var(--serif);
       text-align: center;
 

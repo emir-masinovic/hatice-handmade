@@ -1,6 +1,7 @@
 {
   "name": "Loomora",
   "subtitle": "Craftt",
+  "theme": "light",
   "logoVariant": "selvedge",
   "typography": {
     "serif": "gilda-display",

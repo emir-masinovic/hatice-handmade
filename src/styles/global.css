@@ -97,7 +97,7 @@ main {
 }
 
 ::selection {
-  background: #e7bba2;
+  background: var(--selection-background, #e7bba2);
   color: var(--ink);
 }
 a {
