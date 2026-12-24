@@ -31,11 +31,11 @@
   --serif: var(--selected-serif, var(--system-serif));
   --sans: var(--selected-sans, var(--system-sans));
   --gutter: clamp(1.35rem, 6vw, 8rem);
-  --section: clamp(3.5rem, 7vw, 8rem);
+  --section: clamp(2.5rem, 4vw, 5rem);
   --content-max: 100rem;
   --photo-max: 25rem;
   --tap-target: 44px;
-  --space-small: .75rem;
+  --space-small: 0.75rem;
   --space-medium: 1.5rem;
   --text-nav: 1rem;
   --text-secondary: 1rem;
@@ -64,7 +64,9 @@
 }
 
 @media (min-width: 50.0625rem) {
-  :root { --header-height: 5.7rem; }
+  :root {
+    --header-height: 5.7rem;
+  }
 }
 
 * {
@@ -80,7 +82,7 @@ p {
 }
 
 body {
-  font: 1rem/1.65 var(--sans);
+  font: 1.125rem/1.65 var(--sans);
   color: var(--ink);
   background-color: var(--paper);
   -webkit-font-smoothing: antialiased;
@@ -171,8 +173,13 @@ p {
   padding-block: var(--section);
 }
 
-.story h1 { font-size: clamp(3rem, 8vw, 3.6rem); }
-.story-photo { width: min(100%, var(--photo-max)); justify-self: center; }
+.story h1 {
+  font-size: clamp(3rem, 8vw, 3.6rem);
+}
+.story-photo {
+  width: min(100%, var(--photo-max));
+  justify-self: center;
+}
 .story-copy > * + * {
   margin-top: 1.45rem;
 }
@@ -199,7 +206,7 @@ p {
     margin-inline-start: max(0px, (100% - var(--story-photo-width)) / 2);
   }
   .story h1 {
-    font-size: clamp(3.6rem, 6.8vw, 7.5rem);
+    font-size: clamp(3.6rem, 5vw, 5.5rem);
   }
   .story-photo {
     grid-area: 2 / 1;
@@ -220,12 +227,15 @@ p {
 }
 
 @media (hover: hover) {
-  html:is([data-image-hover="fade"], [data-image-hover="draw"]) [data-photo-edge] { position: relative; }
+  html:is([data-image-hover="fade"], [data-image-hover="draw"])
+    [data-photo-edge] {
+    position: relative;
+  }
 
   [data-image-hover="fade"] [data-photo-edge]::before,
   [data-image-hover="draw"] [data-photo-edge]::before,
   [data-image-hover="draw"] [data-photo-edge]::after {
-    content: '';
+    content: "";
     position: absolute;
     inset: calc(-1 * (var(--photo-border-gap) + var(--photo-border-width)));
     pointer-events: none;
@@ -236,32 +246,54 @@ p {
     opacity: 0;
     transition: opacity var(--motion-fast) var(--ease-standard);
   }
-  [data-image-hover="fade"] [data-photo-link]:hover [data-photo-edge]:not(:has(img[data-reveal-pending]))::before { opacity: 1; }
+  [data-image-hover="fade"]
+    [data-photo-link]:hover
+    [data-photo-edge]:not(:has(img[data-reveal-pending]))::before {
+    opacity: 1;
+  }
 
   [data-image-hover="draw"] [data-photo-edge] {
     --draw-stage: calc(var(--motion-photo-draw) / 2);
-    --draw-line: linear-gradient(var(--photo-border-color), var(--photo-border-color));
+    --draw-line: linear-gradient(
+      var(--photo-border-color),
+      var(--photo-border-color)
+    );
 
     &::before {
       background-image: var(--draw-line), var(--draw-line);
-      background-position: center top, center bottom;
+      background-position:
+        center top,
+        center bottom;
       background-repeat: no-repeat;
       background-size: 0 var(--photo-border-width);
       transition: background-size var(--draw-stage) linear var(--draw-stage);
     }
 
     &::after {
-      background-image: var(--draw-line), var(--draw-line), var(--draw-line), var(--draw-line);
-      background-position: left top, right top, left bottom, right bottom;
+      background-image:
+        var(--draw-line), var(--draw-line), var(--draw-line), var(--draw-line);
+      background-position:
+        left top,
+        right top,
+        left bottom,
+        right bottom;
       background-repeat: no-repeat;
       background-size: var(--photo-border-width) 0;
       transition: background-size var(--draw-stage) linear;
     }
   }
 
-  [data-image-hover="draw"] [data-photo-link]:hover [data-photo-edge]:not(:has(img[data-reveal-pending])) {
-    &::before { background-size: 100% var(--photo-border-width); transition-delay: 0s; }
-    &::after { background-size: var(--photo-border-width) 50%; transition-delay: var(--draw-stage); }
+  [data-image-hover="draw"]
+    [data-photo-link]:hover
+    [data-photo-edge]:not(:has(img[data-reveal-pending])) {
+    &::before {
+      background-size: 100% var(--photo-border-width);
+      transition-delay: 0s;
+    }
+    &::after {
+      background-size: var(--photo-border-width) 50%;
+      transition-delay: var(--draw-stage);
+    }
   }
 }
 
@@ -270,12 +302,23 @@ p {
     animation-duration: var(--motion-reveal);
     animation-timing-function: var(--ease-reveal);
   }
-  img[data-revealed][data-image-reveal="fade"] { animation-name: image-fade; }
-  img[data-revealed][data-image-reveal="fly-in"] { animation-name: image-fly-in; animation-duration: var(--motion-fly-in); }
-  img[data-revealed][data-image-reveal="mask"] { animation-name: image-mask; }
+  img[data-revealed][data-image-reveal="fade"] {
+    animation-name: image-fade;
+  }
+  img[data-revealed][data-image-reveal="fly-in"] {
+    animation-name: image-fly-in;
+    animation-duration: var(--motion-fly-in);
+  }
+  img[data-revealed][data-image-reveal="mask"] {
+    animation-name: image-mask;
+  }
 
-  html[data-page-transition]::view-transition { background: var(--paper); }
-  html[data-page-transition]::view-transition-group(root) { animation-duration: var(--motion-page); }
+  html[data-page-transition]::view-transition {
+    background: var(--paper);
+  }
+  html[data-page-transition]::view-transition-group(root) {
+    animation-duration: var(--motion-page);
+  }
   html[data-page-transition]::view-transition-old(root) {
     animation: none;
     opacity: 1;
@@ -287,14 +330,24 @@ p {
     animation-timing-function: var(--ease-reveal);
     animation-fill-mode: both;
   }
-  html[data-page-transition="fade"]::view-transition-new(root) { animation-name: page-fade; }
-  html[data-page-transition="slide"]::view-transition-new(root) { animation-name: page-slide; }
-  html[data-page-transition="slide-fade"]::view-transition-new(root) { animation-name: page-slide-fade; }
+  html[data-page-transition="fade"]::view-transition-new(root) {
+    animation-name: page-fade;
+  }
+  html[data-page-transition="slide"]::view-transition-new(root) {
+    animation-name: page-slide;
+  }
+  html[data-page-transition="slide-fade"]::view-transition-new(root) {
+    animation-name: page-slide-fade;
+  }
 }
 
 @keyframes image-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes image-fly-in {
@@ -311,8 +364,12 @@ p {
 }
 
 @keyframes image-mask {
-  from { clip-path: inset(100% 0 0); }
-  to { clip-path: inset(0); }
+  from {
+    clip-path: inset(100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
 }
 
 @keyframes banner-drift {
@@ -325,21 +382,40 @@ p {
 }
 
 @keyframes needle-stitch {
-  40% { translate: var(--needle-shift) calc(var(--needle-shift) * -.36); }
-  72% { translate: calc(var(--needle-shift) * -.25) calc(var(--needle-shift) * .09); }
+  40% {
+    translate: var(--needle-shift) calc(var(--needle-shift) * -0.36);
+  }
+  72% {
+    translate: calc(var(--needle-shift) * -0.25)
+      calc(var(--needle-shift) * 0.09);
+  }
 }
 
 @keyframes page-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes page-slide {
-  from { transform: translateX(var(--page-slide-distance)); }
-  to { transform: none; }
+  from {
+    transform: translateX(var(--page-slide-distance));
+  }
+  to {
+    transform: none;
+  }
 }
 
 @keyframes page-slide-fade {
-  from { opacity: 0; transform: translateX(var(--page-slide-distance)); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateX(var(--page-slide-distance));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }

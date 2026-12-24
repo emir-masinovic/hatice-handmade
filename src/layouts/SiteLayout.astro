@@ -42,7 +42,7 @@ const links = Object.entries(site.navigation).map(([key, label]) => ({
   label,
 }));
 const current = links.find(link => link.href === Astro.url.pathname);
-const pageTitle = current && current.href !== '/' ? `${current.label} | ${brand}` : brand;
+const pageTitle = current?.href === '/' ? brand : `${current?.label ?? title} | ${brand}`;
 ---
 
 <!doctype html>

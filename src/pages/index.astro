@@ -9,22 +9,23 @@ import about from '../data/about.json';
 import { aboutPhoto, selected, slides } from '../data/lookbook';
 
 const { introduction } = home;
+const featured = selected.slice(0, 3);
 // Proportional columns give the different portrait formats a common height.
-const ratios = selected.map(({ primary }) => primary.width / primary.height);
+const ratios = featured.map(({ primary }) => primary.width / primary.height);
 const columns = ratios.map(ratio => `${ratio}fr`).join(' ');
 const total = ratios.reduce((sum, ratio) => sum + ratio, 0);
 // sizes mirrors the wrapper's 100rem cap, gutters and the 2vw column gaps.
 const selectedWidth = 'min(100vw - 2 * clamp(1.35rem, 6vw, 8rem), 100rem)';
-const selectedGaps = (selected.length - 1) * 2;
+const selectedGaps = (featured.length - 1) * 2;
 ---
 
 <SiteLayout title={home.title} description={home.description} photo={slides[0].photo}>
   <CoverGallery />
-  {selected.length > 0 && (
+  {featured.length > 0 && (
     <section class="selection wrap">
       <h2>{home.selection}</h2>
       <div class="pieces" style={{ '--columns': columns }}>
-        {selected.map((piece, index) => (
+        {featured.map((piece, index) => (
           <a href={`/collections/#${piece.id}`} aria-label={piece.name} data-photo-link>
             <h3>{piece.name}</h3>
             <div class="portrait" style={{ '--ratio': ratios[index] }} data-photo-edge>

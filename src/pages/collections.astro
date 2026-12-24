@@ -75,7 +75,9 @@ const thumbnailSizes = '(min-width: 60rem) min(22vw, 17rem), (min-width: 36rem) 
                style={{ '--ratio': piece.primary.width / piece.primary.height }}
                aria-label={`${viewer.open} ${piece.name} — ${piece.primary.view}`}>
               <div data-photo-edge>
-                <ResponsiveImage photo={piece.primary} priority={index === 0} reveal sizes={collectionPrimarySizes(piece.primary)} />
+                <div class="photo-crop">
+                  <ResponsiveImage photo={piece.primary} priority={index === 0} reveal sizes={collectionPrimarySizes(piece.primary)} />
+                </div>
               </div>
             </a>
             <div class="editorial">
@@ -93,7 +95,9 @@ const thumbnailSizes = '(min-width: 60rem) min(22vw, 17rem), (min-width: 36rem) 
                      aria-label={`${viewer.open} ${piece.name} — ${photo.view}`}>
                     <figure>
                       <div class="thumbnail" data-photo-edge>
-                        <ResponsiveImage photo={photo} reveal sizes={thumbnailSizes} />
+                        <div class="photo-crop">
+                          <ResponsiveImage photo={photo} reveal sizes={thumbnailSizes} />
+                        </div>
                       </div>
                       <figcaption>{photo.view}</figcaption>
                     </figure>
@@ -214,7 +218,13 @@ const thumbnailSizes = '(min-width: 60rem) min(22vw, 17rem), (min-width: 36rem) 
     }
   }
   .thumbnail { aspect-ratio: 4 / 3; }
+  .thumbnail .photo-crop { height: 100%; }
   .thumbnail :global(img) { height: 100%; object-fit: cover; }
+  .photo-crop { overflow: clip; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .photo-crop :global(img) { transition: scale 350ms var(--ease-standard); }
+    [data-photo]:hover .photo-crop :global(img:not([data-reveal-pending])) { scale: 1.03; }
+  }
   figcaption {
     font-size: 0.9rem;
     text-align: center;
@@ -229,7 +239,7 @@ const thumbnailSizes = '(min-width: 60rem) min(22vw, 17rem), (min-width: 36rem) 
     place-items: center;
     min-height: clamp(15rem, 34vw, 31rem);
     padding: var(--gutter);
-    background: var(--linen);
+    background: var(--ink);
 
     :global(img), &::after {
       position: absolute;

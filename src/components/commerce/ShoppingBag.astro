@@ -2,6 +2,9 @@
 import { bagProducts, currency, formatPrice, maxQuantity } from '../../data/commerce';
 import ResponsiveImage from '../images/ResponsiveImage.astro';
 import BagFeedback from './BagFeedback.astro';
+
+const onCheckout = Astro.url.pathname === '/checkout/';
+const prices = Object.fromEntries(bagProducts.map(piece => [piece.id, piece.unitPriceMinor]));
 ---
 
 <div class="bag-notices">
@@ -10,7 +13,7 @@ import BagFeedback from './BagFeedback.astro';
 <BagFeedback />
 
 <dialog id="shopping-bag" aria-labelledby="shopping-bag-title"
-        data-currency={currency} data-max-quantity={maxQuantity}>
+        data-currency={currency} data-max-quantity={maxQuantity} data-bag-prices={JSON.stringify(prices)}>
   <header class="bag-header">
     <div>
       <p class="label">Development preview</p>
@@ -24,7 +27,7 @@ import BagFeedback from './BagFeedback.astro';
     <p data-bag-empty>Your bag is empty.</p>
     <ul class="bag-items" data-bag-items role="list" hidden>
       {bagProducts.map(piece => (
-        <li data-bag-item={piece.id} data-price={piece.unitPriceMinor} hidden>
+        <li data-bag-item={piece.id} hidden>
           <div class="bag-thumbnail">
             <ResponsiveImage photo={piece.primary} sizes="4.5rem" decorative />
           </div>
@@ -50,30 +53,36 @@ import BagFeedback from './BagFeedback.astro';
       <span>Subtotal</span>
       <span data-bag-subtotal>{formatPrice(0)}</span>
     </p>
-    <button type="button" class="bag-checkout" disabled>Checkout unavailable</button>
+    {onCheckout ? (
+      <button type="button" class="bag-checkout" data-bag-return>Return to checkout</button>
+    ) : (
+      <>
+        <a href="/checkout/" class="bag-checkout" data-bag-checkout hidden>Checkout</a>
+        <button type="button" class="bag-checkout" data-bag-checkout-unavailable disabled>Checkout</button>
+      </>
+    )}
   </footer>
 </dialog>
 
 <script>
   import { createBagFeedback } from './bagFeedback';
+  import { getBagState } from './bagState';
 
   const dialog = document.querySelector<HTMLDialogElement>('#shopping-bag');
   const toggle = document.querySelector<HTMLButtonElement>('[data-bag-toggle]');
   const feedbackRoot = document.querySelector<HTMLElement>('[data-bag-feedback]');
-  if (dialog && toggle && feedbackRoot && typeof dialog.showModal === 'function') {
+  const bag = getBagState();
+  if (dialog && toggle && feedbackRoot && bag && typeof dialog.showModal === 'function') {
     const feedback = createBagFeedback(feedbackRoot, toggle);
-    const storageKey = 'loomora-development-bag';
-    const maxQuantity = Number(dialog.dataset.maxQuantity);
-    const formatter = new Intl.NumberFormat('en-GB', {
-      style: 'currency',
-      currency: dialog.dataset.currency,
-      currencyDisplay: 'narrowSymbol',
-    });
+    const { maxQuantity, quantityFor, setQuantity, getSummary, formatPrice } = bag;
     const list = dialog.querySelector<HTMLElement>('[data-bag-items]')!;
     const empty = dialog.querySelector<HTMLElement>('[data-bag-empty]')!;
     const subtotal = dialog.querySelector<HTMLElement>('[data-bag-subtotal]')!;
     const count = toggle.querySelector<HTMLElement>('[data-bag-count]')!;
     const closeButton = dialog.querySelector<HTMLButtonElement>('[data-bag-close]')!;
+    const checkout = dialog.querySelector<HTMLAnchorElement>('[data-bag-checkout]');
+    const checkoutUnavailable = dialog.querySelector<HTMLButtonElement>('[data-bag-checkout-unavailable]');
+    const openers = [toggle, ...document.querySelectorAll<HTMLButtonElement>('[data-open-bag]')];
     const storageNotices = document.querySelectorAll<HTMLElement>('[data-bag-storage-notice]');
     const addButtons = document.querySelectorAll<HTMLButtonElement>('[data-bag-add]');
     const rows = new Map(Array.from(dialog.querySelectorAll<HTMLElement>('[data-bag-item]'), row => [
@@ -81,53 +90,17 @@ import BagFeedback from './BagFeedback.astro';
       {
         row,
         name: row.querySelector('h3')!.textContent,
-        price: Number(row.dataset.price),
         quantity: row.querySelector<HTMLElement>('[data-bag-quantity]')!,
         decrease: row.querySelector<HTMLButtonElement>('[data-bag-change="-1"]')!,
         increase: row.querySelector<HTMLButtonElement>('[data-bag-change="1"]')!,
       },
     ]));
-    const quantities = new Map<string, number>();
-    let hasUnsavedChanges = false;
-
-    function showStorageStatus(unavailable: boolean) {
-      const message = unavailable ? 'Your bag can’t be saved on this page. Changes may be lost when you leave.' : '';
-      for (const notice of storageNotices) notice.textContent = message;
-    }
-
-    function syncFromStorage() {
-      // A stale snapshot must not replace edits whose write failed on this page.
-      if (hasUnsavedChanges) return;
-      let saved: string | null;
-      try {
-        saved = localStorage.getItem(storageKey);
-      } catch {
-        showStorageStatus(true);
-        return;
-      }
-      showStorageStatus(false);
-      quantities.clear();
-      if (saved === null) return;
-
-      let stored: unknown;
-      try {
-        stored = JSON.parse(saved);
-      } catch {
-        return;
-      }
-      if (stored === null || typeof stored !== 'object' || Array.isArray(stored)) return;
-      for (const [id, quantity] of Object.entries(stored)) {
-        if (rows.has(id) && Number.isInteger(quantity) && quantity > 0 && quantity <= maxQuantity) {
-          quantities.set(id, quantity);
-        }
-      }
-    }
+    let opener = toggle;
 
     function render() {
-      let total = 0;
-      let itemCount = 0;
+      const { itemCount, subtotal: amount, storageAvailable } = getSummary();
       for (const [id, item] of rows) {
-        const quantity = quantities.get(id) ?? 0;
+        const quantity = quantityFor(id);
         if (!quantity && !item.row.hidden && item.row.contains(document.activeElement)) {
           closeButton.focus();
         }
@@ -136,16 +109,24 @@ import BagFeedback from './BagFeedback.astro';
         item.decrease.setAttribute('aria-disabled', String(quantity <= 1));
         item.increase.setAttribute('aria-disabled', String(quantity >= maxQuantity));
         item.increase.title = quantity >= maxQuantity ? `Maximum ${maxQuantity} per item` : '';
-        itemCount += quantity;
-        total += item.price * quantity;
+      }
+      const storageMessage = storageAvailable ? '' : 'Your bag can’t be saved on this page. Changes may be lost when you leave.';
+      for (const notice of storageNotices) {
+        if (notice.textContent !== storageMessage) notice.textContent = storageMessage;
+      }
+      if (checkout && checkoutUnavailable) {
+        const canCheckout = itemCount > 0 && storageAvailable;
+        if (!canCheckout && document.activeElement === checkout) closeButton.focus();
+        checkout.hidden = !canCheckout;
+        checkoutUnavailable.hidden = canCheckout;
       }
       count.textContent = String(itemCount);
       toggle?.setAttribute('aria-label', `Shopping bag, ${itemCount} ${itemCount === 1 ? 'item' : 'items'}`);
-      subtotal.textContent = formatter.format(total / 100);
+      subtotal.textContent = formatPrice(amount);
       list.hidden = itemCount === 0;
       empty.hidden = itemCount !== 0;
       for (const button of addButtons) {
-        const atLimit = (quantities.get(button.dataset.bagAdd!) ?? 0) >= maxQuantity;
+        const atLimit = quantityFor(button.dataset.bagAdd!) >= maxQuantity;
         const message = `Maximum ${maxQuantity} per item`;
         button.setAttribute('aria-disabled', String(atLimit));
         button.title = atLimit ? message : '';
@@ -154,26 +135,13 @@ import BagFeedback from './BagFeedback.astro';
       }
     }
 
-    function setQuantity(id: string, quantity: number) {
-      if (quantity) quantities.set(id, quantity);
-      else quantities.delete(id);
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries(quantities)));
-        hasUnsavedChanges = false;
-      } catch {
-        hasUnsavedChanges = true;
-      }
-      showStorageStatus(hasUnsavedChanges);
-      render();
-    }
-
     for (const button of addButtons) {
       const id = button.dataset.bagAdd!;
       const item = rows.get(id);
       if (!item) continue;
       button.disabled = false;
       button.addEventListener('click', () => {
-        const quantity = quantities.get(id) ?? 0;
+        const quantity = quantityFor(id);
         if (quantity >= maxQuantity) {
           feedback.atLimit(button, maxQuantity);
           return;
@@ -183,9 +151,15 @@ import BagFeedback from './BagFeedback.astro';
       });
     }
 
-    toggle.disabled = false;
-    toggle.addEventListener('click', () => dialog.showModal());
+    for (const button of openers) {
+      button.disabled = false;
+      button.addEventListener('click', () => {
+        opener = button;
+        dialog.showModal();
+      });
+    }
     closeButton.addEventListener('click', () => dialog.close());
+    dialog.querySelector('[data-bag-return]')?.addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', event => {
       if (event.target === dialog) dialog.close();
       if (!(event.target instanceof HTMLButtonElement)) return;
@@ -193,20 +167,13 @@ import BagFeedback from './BagFeedback.astro';
       if (!id) return;
       if (event.target.hasAttribute('data-bag-remove')) setQuantity(id, 0);
       else if (event.target.dataset.bagChange && event.target.getAttribute('aria-disabled') !== 'true') {
-        setQuantity(id, (quantities.get(id) ?? 0) + Number(event.target.dataset.bagChange));
+        setQuantity(id, quantityFor(id) + Number(event.target.dataset.bagChange));
       }
     });
-    dialog.addEventListener('close', () => toggle.focus({ preventScroll: true }));
-
-    function refresh() {
-      syncFromStorage();
-      render();
-    }
-    window.addEventListener('storage', event => {
-      if (event.key === storageKey || event.key === null) refresh();
+    dialog.addEventListener('close', () => {
+      (opener.closest('[hidden]') ? toggle : opener).focus({ preventScroll: true });
     });
-    window.addEventListener('pageshow', refresh);
-    refresh();
+    bag.subscribe(render);
   }
 </script>
 
@@ -333,6 +300,14 @@ import BagFeedback from './BagFeedback.astro';
     background: var(--paper);
     color: var(--muted);
   }
+  .bag-checkout:not([hidden]):not(:disabled) {
+    display: grid;
+    place-items: center;
+    padding: .35rem 1rem;
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .bag-checkout:not([hidden]):not(:disabled):hover { background: var(--rust); }
 
   @media (max-height: 32rem) {
     .bag-header, .bag-footer { padding-block: var(--space-small); }

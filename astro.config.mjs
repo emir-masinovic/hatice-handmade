@@ -7,6 +7,20 @@ export default defineConfig({
   devToolbar: { enabled: false },
   site: site.url || process.env.CF_PAGES_URL || undefined,
   trailingSlash: 'always',
+  integrations: [{
+    name: 'loomora-dev-checkout',
+    hooks: {
+      'astro:config:setup': ({ command, injectRoute }) => {
+        if (command === 'dev') {
+          injectRoute({
+            pattern: '/checkout/',
+            entrypoint: new URL('./src/components/commerce/Checkout.astro', import.meta.url),
+            prerender: false,
+          });
+        }
+      },
+    },
+  }],
   vite: {
     resolve: {
       // Resolve the font globs to the selected directories before Vite expands them.

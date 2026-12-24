@@ -1,0 +1,322 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import site from '../../data/site.json';
+import { bagProducts, formatPrice } from '../../data/commerce';
+import ResponsiveImage from '../images/ResponsiveImage.astro';
+
+if (!import.meta.env.DEV || !site.commerce.enabled) return new Response(null, { status: 404 });
+
+const fieldGroups = [
+  {
+    title: 'Contact information',
+    fields: [
+      { id: 'full-name', label: 'Full name', full: true },
+      { id: 'email', label: 'Email address', type: 'email' },
+      { id: 'phone', label: 'Phone number', type: 'tel', pattern: '\\+?[0-9][0-9 .\\(\\)\\-]{5,24}', hint: 'Include the area or country code.' },
+    ],
+  },
+  {
+    title: 'Delivery address',
+    fields: [
+      { id: 'address', label: 'Street address', full: true, hint: 'Include the neighbourhood, street and building number.' },
+      { id: 'address-details', label: 'Apartment, floor or other details', full: true, optional: true },
+      { id: 'district', label: 'District' },
+      { id: 'province', label: 'Province' },
+      { id: 'postal-code', label: 'Postal code', inputmode: 'numeric', pattern: '[0-9]{5}', hint: 'Enter the five-digit postal code.' },
+    ],
+  },
+] as const;
+---
+
+<SiteLayout title="Checkout" description="Guest checkout for the Loomora Craftt development preview.">
+  <section class="checkout-page wrap" aria-labelledby="checkout-title">
+    <header class="checkout-header">
+      <p class="label">Guest checkout</p>
+      <h1 id="checkout-title">Checkout</h1>
+      <p class="preview-note">Development preview with trial prices. Use sample contact and address details.</p>
+    </header>
+
+    <noscript><p>Enable JavaScript to use the shopping bag and checkout preview.</p></noscript>
+
+    <section class="checkout-empty" aria-labelledby="checkout-empty-title" data-checkout-empty hidden>
+      <h2 id="checkout-empty-title" tabindex="-1">Your bag is empty</h2>
+      <p>Add a piece from the collection to try checkout.</p>
+      <a class="text-link" href="/collections/">Explore Collections</a>
+    </section>
+
+    <p class="checkout-storage" data-checkout-storage role="status" hidden>
+      Your saved bag is unavailable. Check your browser’s storage settings or return to Collections.
+      <a href="/collections/">Return to Collections</a>
+    </p>
+
+    <div class="checkout-flow" data-checkout-flow hidden>
+      <button type="button" class="text-link back-to-bag" data-open-bag disabled
+              aria-haspopup="dialog" aria-controls="shopping-bag">Return to bag</button>
+      <div class="checkout-columns">
+        <aside class="order-summary" aria-labelledby="order-summary-title">
+          <h2 id="order-summary-title">Order summary</h2>
+          <p class="preview-note">Trial prices in TRY</p>
+          <ul class="checkout-items" role="list">
+            {bagProducts.map(piece => (
+              <li data-checkout-item={piece.id} hidden>
+                <div class="summary-photo">
+                  <ResponsiveImage photo={piece.primary} sizes="4rem" decorative />
+                </div>
+                <div>
+                  <h3>{piece.name}</h3>
+                  <p>Qty <span data-checkout-quantity></span> · {formatPrice(piece.unitPriceMinor)} each</p>
+                  <p class="line-total" data-checkout-line></p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <dl class="checkout-totals">
+            <div><dt>Subtotal</dt><dd data-checkout-subtotal>{formatPrice(0)}</dd></div>
+            <div><dt>Delivery</dt><dd>To be determined</dd></div>
+            <div><dt>Total</dt><dd data-checkout-total>{formatPrice(0)}</dd></div>
+          </dl>
+          <p class="preview-note">The total excludes delivery charges.</p>
+        </aside>
+        <!-- The simulation handles submit locally. Inputs have no name attributes. -->
+        <form id="checkout-form" method="dialog" autocomplete="off" aria-describedby="checkout-privacy">
+          {fieldGroups.map(group => (
+            <fieldset>
+              <legend>{group.title}</legend>
+              {group.title === 'Delivery address' && (
+                <p class="delivery-country">Delivery country <strong>Türkiye</strong></p>
+              )}
+              <div class="fields">
+                {group.fields.map(field => {
+                  const { id, label } = field;
+                  const full = 'full' in field && field.full;
+                  const optional = 'optional' in field && field.optional;
+                  const hint = 'hint' in field ? field.hint : undefined;
+                  return (
+                    <div class:list={['field', { full }]}>
+                      <label for={id}>{label}{optional && <span> (optional)</span>}</label>
+                      <input id={id} type={'type' in field ? field.type : 'text'} required={!optional}
+                             inputmode={'inputmode' in field ? field.inputmode : undefined}
+                             pattern={'pattern' in field ? field.pattern : !optional && !('type' in field) ? '.*\\S.*' : undefined}
+                             aria-describedby={hint ? `${id}-hint ${id}-error` : `${id}-error`} />
+                      {hint && <span id={`${id}-hint`} class="field-hint">{hint}</span>}
+                      <span id={`${id}-error`} class="field-error" hidden></span>
+                    </div>
+                  );
+                })}
+              </div>
+            </fieldset>
+          ))}
+          <p id="checkout-privacy" class="preview-note">Your details stay on this page. The payment step is a simulation.</p>
+          <button type="submit" class="checkout-action" disabled>Proceed to simulated payment</button>
+        </form>
+
+        <section class="checkout-result" data-checkout-result hidden aria-labelledby="payment-preview-title">
+          <h2 id="payment-preview-title" tabindex="-1">Payment simulation complete</h2>
+          <p>Your details were cleared and your items are still in your bag. No order was placed and no payment was taken.</p>
+          <button type="button" class="text-link" data-checkout-restart>Back to checkout</button>
+        </section>
+
+      </div>
+    </div>
+  </section>
+</SiteLayout>
+
+<script>
+  import { getBagState } from './bagState';
+
+  const bag = getBagState();
+  const form = document.querySelector<HTMLFormElement>('#checkout-form');
+  if (bag && form) {
+    const flow = document.querySelector<HTMLElement>('[data-checkout-flow]')!;
+    const empty = document.querySelector<HTMLElement>('[data-checkout-empty]')!;
+    const storage = document.querySelector<HTMLElement>('[data-checkout-storage]')!;
+    const result = document.querySelector<HTMLElement>('[data-checkout-result]')!;
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const inputs = form.querySelectorAll<HTMLInputElement>('input');
+    const summaryRows = Array.from(document.querySelectorAll<HTMLElement>('[data-checkout-item]'), row => ({
+      id: row.dataset.checkoutItem!,
+      row,
+      quantity: row.querySelector<HTMLElement>('[data-checkout-quantity]')!,
+      amount: row.querySelector<HTMLElement>('[data-checkout-line]')!,
+    }));
+    const summaryTotals = document.querySelectorAll<HTMLElement>('[data-checkout-subtotal], [data-checkout-total]');
+    const { getSummary, quantityFor, lineTotal, formatPrice } = bag;
+
+    function showError(input: HTMLInputElement) {
+      const error = document.getElementById(`${input.id}-error`)!;
+      error.textContent = input.validity.patternMismatch && !input.value.trim()
+        ? 'Enter a value other than spaces.'
+        : input.validationMessage;
+      error.hidden = input.validity.valid;
+      if (input.validity.valid) input.removeAttribute('aria-invalid');
+      else input.setAttribute('aria-invalid', 'true');
+    }
+
+    const clearDetails = () => {
+      form.reset();
+      for (const input of inputs) {
+        input.removeAttribute('aria-invalid');
+        const error = document.getElementById(`${input.id}-error`)!;
+        error.textContent = '';
+        error.hidden = true;
+      }
+    };
+
+    form.addEventListener('invalid', event => {
+      if (event.target instanceof HTMLInputElement) showError(event.target);
+    }, true);
+    for (const input of inputs) {
+      input.addEventListener('input', () => {
+        if (input.hasAttribute('aria-invalid')) showError(input);
+      });
+    }
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!getSummary().itemCount) return;
+      clearDetails();
+      form.hidden = true;
+      result.hidden = false;
+      result.querySelector('h2')!.focus();
+    });
+    result.querySelector('[data-checkout-restart]')!.addEventListener('click', () => {
+      result.hidden = true;
+      form.hidden = false;
+      inputs[0].focus();
+    });
+    window.addEventListener('pagehide', clearDetails);
+
+    bag.subscribe(() => {
+      const { itemCount, subtotal, storageAvailable } = getSummary();
+      const wasFocused = flow.contains(document.activeElement);
+      empty.hidden = itemCount > 0 || !storageAvailable;
+      storage.hidden = itemCount > 0 || storageAvailable;
+      flow.hidden = itemCount === 0;
+      submit.disabled = itemCount === 0;
+      if (itemCount === 0) {
+        clearDetails();
+        form.hidden = false;
+        result.hidden = true;
+        if (wasFocused) (storageAvailable ? empty.querySelector('h2') : storage.querySelector('a'))?.focus();
+      }
+      for (const { id, row, quantity, amount } of summaryRows) {
+        const count = quantityFor(id);
+        row.hidden = count === 0;
+        quantity.textContent = String(count);
+        amount.textContent = formatPrice(lineTotal(id));
+      }
+      for (const total of summaryTotals) total.textContent = formatPrice(subtotal);
+    });
+  }
+</script>
+
+<style>
+  .checkout-page {
+    max-width: 72rem;
+    padding-block: var(--section);
+  }
+  .checkout-header { margin-bottom: var(--space-medium); }
+  h1 {
+    margin-block: .45rem var(--space-small);
+    font-size: clamp(3rem, 6vw, 5.5rem);
+  }
+  .preview-note, .field-hint, .field label span { color: var(--muted); font-size: .85rem; }
+  .checkout-empty h2, .checkout-result h2, .order-summary h2, legend {
+    font: 400 clamp(1.7rem, 3vw, 2.35rem)/1.12 var(--serif);
+    letter-spacing: -.01em;
+  }
+  .checkout-empty p, .checkout-result p { margin-block: var(--space-small); }
+  .checkout-storage a { text-decoration: underline; }
+  .back-to-bag {
+    min-height: var(--tap-target);
+    margin-bottom: var(--space-medium);
+    padding-inline: 0;
+    border: 0;
+    border-bottom: 1px solid currentColor;
+    background: none;
+  }
+  .checkout-columns { display: grid; gap: clamp(2rem, 5vw, 4rem); }
+  .checkout-action {
+    min-height: var(--tap-target);
+    margin-top: var(--space-small);
+    padding: .5rem 1rem;
+    border: 1px solid var(--ink);
+    color: var(--paper);
+    background: var(--ink);
+    font-size: .95rem;
+  }
+  .checkout-action:hover { background: var(--rust); border-color: var(--rust); }
+  .checkout-action:focus-visible { outline-color: var(--ink); }
+  fieldset {
+    min-inline-size: 0;
+    margin: 0 0 var(--space-medium);
+    padding: 1rem 0 0;
+    border: 0;
+  }
+  legend { padding: 0; }
+  .delivery-country { margin-bottom: var(--space-small); font-size: .9rem; }
+  .delivery-country strong { margin-inline-start: .35rem; font-weight: 500; }
+  .fields, .field { display: grid; }
+  .fields { grid-template-columns: minmax(0, 1fr); gap: var(--space-small); }
+  .field { align-content: start; gap: .25rem; }
+  .field label { font-size: .9rem; }
+  .field input {
+    width: 100%;
+    min-height: var(--tap-target);
+    padding: .45rem .65rem;
+    border: 1px solid var(--muted);
+    border-radius: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: 1rem;
+  }
+  .field input[aria-invalid="true"] { border-color: var(--rust); }
+  .field input:focus-visible {
+    border-color: var(--rust);
+    outline: 2px solid var(--rust);
+    outline-offset: 2px;
+  }
+  .field-error { color: var(--rust); font-size: .85rem; }
+  .checkout-result button { padding-inline: 0; border-width: 0 0 1px; background: none; }
+  .order-summary {
+    align-self: start;
+    padding: clamp(1rem, 3vw, 2rem);
+    border: 1px solid var(--rule);
+    background: var(--linen);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .order-summary > .preview-note { margin-top: .3rem; }
+  .checkout-items { margin: var(--space-small) 0 0; padding: 0; list-style: none; }
+  .checkout-items li:not([hidden]) {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: var(--space-small);
+    align-items: start;
+    padding-block: var(--space-small);
+    border-top: 1px solid var(--rule);
+  }
+  .summary-photo { aspect-ratio: 4 / 5; }
+  .summary-photo :global(img) { height: 100%; object-fit: cover; }
+  .checkout-items h3 { font-size: 1.25rem; line-height: 1.15; }
+  .checkout-items p, .checkout-totals { font-size: .9rem; }
+  .line-total { margin-top: .15rem; }
+  .checkout-totals { margin-block: 0; padding-top: var(--space-small); border-top: 1px solid var(--rule); }
+  .checkout-totals div { display: flex; justify-content: space-between; gap: var(--space-small); }
+  .checkout-totals dd { margin: 0; text-align: right; }
+  .checkout-totals div:last-child {
+    margin-top: var(--space-small);
+    padding-top: var(--space-small);
+    border-top: 1px solid var(--rule);
+    font: 400 clamp(1.4rem, 3vw, 1.9rem)/1.15 var(--serif);
+  }
+  @media (min-width: 36rem) {
+    .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .field.full { grid-column: 1 / -1; }
+  }
+  @media (min-width: 48.0625rem) {
+    .checkout-columns { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
+    .order-summary { grid-area: 1 / 2; }
+    #checkout-form, .checkout-result { grid-area: 1 / 1; }
+  }
+</style>
