@@ -11,7 +11,10 @@ import { aboutPhoto, selected, slides } from '../data/lookbook';
 const { introduction } = home;
 const featured = selected.slice(0, 3);
 // Proportional columns give the different portrait formats a common height.
-const ratios = featured.map(({ primary }) => primary.width / primary.height);
+const ratios = featured.map(({ primary }) => {
+  const { width, height } = primary.crop ?? primary;
+  return width / height;
+});
 const columns = ratios.map(ratio => `${ratio}fr`).join(' ');
 const total = ratios.reduce((sum, ratio) => sum + ratio, 0);
 // sizes mirrors the wrapper's 100rem cap, gutters and the 2vw column gaps.
@@ -30,7 +33,7 @@ const selectedGaps = (featured.length - 1) * 2;
             <h3>{piece.name}</h3>
             <div class="portrait" style={{ '--ratio': ratios[index] }} data-photo-edge>
               <div class="portrait-crop">
-                <ResponsiveImage photo={piece.primary} reveal
+                <ResponsiveImage photo={piece.primary} reveal useCrop
                   sizes={`(min-width: 48.0625rem) calc((${selectedWidth} - ${selectedGaps}vw) * ${ratios[index] / total}), min(88vw, 25rem, ${34 * ratios[index]}rem)`} />
               </div>
             </div>

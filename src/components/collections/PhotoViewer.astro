@@ -40,7 +40,9 @@ import { viewer } from '../../data/collections.json';
 
       // Let the browser reuse a cached candidate or select one for the uncropped view.
       const image = new Image();
-      const ratio = Number(photo.getAttribute('width')) / Number(photo.getAttribute('height'));
+      const ratio = link.dataset.originalRatio
+        ? Number(link.dataset.originalRatio)
+        : Number(photo.getAttribute('width')) / Number(photo.getAttribute('height'));
       image.alt = photo.alt;
       image.sizes = Math.ceil(Math.min(stage.clientWidth, stage.clientHeight * ratio)) + 'px';
       image.onerror = () => {
@@ -50,7 +52,7 @@ import { viewer } from '../../data/collections.json';
       };
       stage.querySelector('img')?.remove();
       stage.append(image);
-      image.srcset = photo.srcset;
+      image.srcset = link.dataset.originalSrcset ?? photo.srcset;
       image.src = link.href;
     }
 

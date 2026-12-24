@@ -14,16 +14,17 @@ const firstPiece = slides[0].piece;
     </div>
     <div class="frame">
       {slides.map(({ photo, piece }, index) => {
-        const ratio = photo.width / photo.height;
+        const { width, height } = photo.crop ?? photo;
+        const ratio = width / height;
         const sizes = `(min-width: 48.0625rem) min(42vw, ${ratio * 70}svh, ${ratio * 44}rem), min(88vw, ${ratio * 55}svh)`;
         return (
           <div class="slide" hidden={index !== 0} data-name={piece.name} style={{ '--ratio': ratio }}>
             <a href={`/collections/#${piece.id}`} aria-label={piece.name} data-photo-link>
               <div data-photo-edge>
                 {index === 0 ? (
-                  <ResponsiveImage photo={photo} sizes={sizes} priority />
+                  <ResponsiveImage photo={photo} sizes={sizes} priority useCrop />
                 ) : (
-                  <template><ResponsiveImage photo={photo} sizes={sizes} /></template>
+                  <template><ResponsiveImage photo={photo} sizes={sizes} useCrop /></template>
                 )}
               </div>
             </a>

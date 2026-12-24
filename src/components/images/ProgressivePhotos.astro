@@ -5,7 +5,7 @@ import { collectionPrimarySizes, photoSources } from './photos';
 
 const candidates = site.prefetchCollections && Astro.url.pathname === '/'
   ? lookbook.pieces.slice(0, 2).map(({ primary }) => ({
-      ...photoSources(primary),
+      ...photoSources(primary, true),
       sizes: collectionPrimarySizes(primary),
     }))
   : [];

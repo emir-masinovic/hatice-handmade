@@ -8,11 +8,11 @@ interface Props {
   priority?: boolean;
   reveal?: boolean;
   decorative?: boolean;
+  useCrop?: boolean;
 }
 
-const { photo, sizes, priority = false, reveal = false, decorative = false } = Astro.props;
-const { width, height } = photo;
-const { src, srcset } = photoSources(photo);
+const { photo, sizes, priority = false, reveal = false, decorative = false, useCrop = false } = Astro.props;
+const { src, srcset, width, height } = photoSources(photo, useCrop);
 ---
 
 <img

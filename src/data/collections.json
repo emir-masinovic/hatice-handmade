@@ -5,6 +5,12 @@
   "contactLink": "Get in touch",
   "editorialBanner": {
     "enabled": true,
+    "mode": "inset",
+    "inset": {
+      "src": "https://ik.imagekit.io/haticehandmade/collections/square-motif-sleeveless-top/square-motif-sleeveless-top-side-detail.jpeg?tr=w-720,h-360,cm-extract,x-0,y-620,q-82",
+      "width": 720,
+      "height": 360
+    },
     "image": "https://ik.imagekit.io/haticehandmade/collections/square-motif-sleeveless-top/square-motif-sleeveless-top-side-detail.jpeg?tr=w-1600,h-500,cm-extract,fo-center",
     "headline": "Woven with care,",
     "emphasis": "made to wear.",
@@ -39,6 +45,7 @@
         {
           "view": "Handles",
           "src": "https://ik.imagekit.io/haticehandmade/collections/tan-openwork-bag/tan-openwork-bag-handle-detail.jpeg",
+          "thumbnail": {"fit": "cover", "position": "50% 50%"},
           "width": 1200,
           "height": 1600,
           "alt": "One dark beaded handle folded over the openwork front of the tan bag."
@@ -46,6 +53,7 @@
         {
           "view": "Interior",
           "src": "https://ik.imagekit.io/haticehandmade/collections/tan-openwork-bag/tan-openwork-bag-interior.jpeg",
+          "thumbnail": {"fit": "contain", "position": "50% 50%"},
           "width": 1272,
           "height": 1600,
           "alt": "Overhead view into the tan bag showing a pale lining, pocket and clasp."
@@ -72,6 +80,7 @@
       "primary": {
         "view": "Angled view",
         "src": "https://ik.imagekit.io/haticehandmade/collections/square-motif-sleeveless-top/square-motif-sleeveless-top-angled.jpeg",
+        "crop": {"x": 0, "y": 430, "width": 720, "height": 1100},
         "width": 720,
         "height": 1600,
         "alt": "Sleeveless cream top on a mannequin, with rows of brown and ochre square motifs."
@@ -80,6 +89,7 @@
         {
           "view": "Side detail",
           "src": "https://ik.imagekit.io/haticehandmade/collections/square-motif-sleeveless-top/square-motif-sleeveless-top-side-detail.jpeg",
+          "thumbnail": {"fit": "cover", "position": "50% 30%"},
           "width": 720,
           "height": 1600,
           "alt": "A close view of the joined squares, ribbed neckline and arm opening."
@@ -99,6 +109,7 @@
       "primary": {
         "view": "Angled view",
         "src": "https://ik.imagekit.io/haticehandmade/collections/cream-floral-openwork-bag/cream-floral-openwork-bag-angled.jpeg",
+        "crop": {"x": 0, "y": 240, "width": 900, "height": 1125},
         "width": 900,
         "height": 1600,
         "alt": "Cream floral openwork bag with a pale frame and a gold-tone chain at its side."
@@ -107,6 +118,7 @@
         {
           "view": "Front",
           "src": "https://ik.imagekit.io/haticehandmade/collections/cream-floral-openwork-bag/cream-floral-openwork-bag-front.jpeg",
+          "thumbnail": {"fit": "cover", "position": "50% 50%"},
           "width": 900,
           "height": 1600,
           "alt": "Raised flowers across the cream bag beneath a pair of white clasp knobs."
@@ -114,6 +126,7 @@
         {
           "view": "Chain",
           "src": "https://ik.imagekit.io/haticehandmade/collections/cream-floral-openwork-bag/cream-floral-openwork-bag-hanging-chain-front.jpeg",
+          "thumbnail": {"fit": "cover", "position": "50% 0%"},
           "width": 900,
           "height": 1600,
           "alt": "The cream floral bag suspended from its long chain."
@@ -121,6 +134,7 @@
         {
           "view": "Interior",
           "src": "https://ik.imagekit.io/haticehandmade/collections/cream-floral-openwork-bag/cream-floral-openwork-bag-interior.jpeg",
+          "thumbnail": {"fit": "cover", "position": "50% 25%"},
           "width": 900,
           "height": 1600,
           "alt": "Open frame revealing a light lining inside the floral bag."
@@ -128,6 +142,7 @@
         {
           "view": "Open side",
           "src": "https://ik.imagekit.io/haticehandmade/collections/cream-floral-openwork-bag/cream-floral-openwork-bag-open-side.jpeg",
+          "thumbnail": {"fit": "cover", "position": "50% 48%"},
           "width": 900,
           "height": 1600,
           "alt": "Side view of the flower motifs and the two halves of the open frame."
@@ -147,6 +162,7 @@
       "primary": {
         "view": "Front",
         "src": "https://ik.imagekit.io/haticehandmade/collections/black-ribbed-bag/black-ribbed-bag-front.jpeg",
+        "crop": {"x": 35, "y": 270, "width": 830, "height": 1038},
         "width": 900,
         "height": 1600,
         "alt": "Black bag with diagonal ribs and two curved, amber-coloured handles."
@@ -155,6 +171,7 @@
         {
           "view": "Chain",
           "src": "https://ik.imagekit.io/haticehandmade/collections/black-ribbed-bag/black-ribbed-bag-chain-detail.jpeg",
+          "thumbnail": {"fit": "cover", "position": "50% 25%"},
           "width": 900,
           "height": 1600,
           "alt": "A gold-tone chain drapes across the black ribs between curved handles."
@@ -188,6 +205,7 @@
       "primary": {
         "view": "Angled view",
         "src": "https://ik.imagekit.io/haticehandmade/collections/cream-ribbed-bag/cream-ribbed-bag-angled.jpeg",
+        "crop": {"x": 0, "y": 225, "width": 900, "height": 1125},
         "width": 900,
         "height": 1600,
         "alt": "Cream ribbed bag with a strand of round beads resting against the front."
@@ -196,6 +214,7 @@
         {
           "view": "Raised handles",
           "src": "https://ik.imagekit.io/haticehandmade/collections/cream-ribbed-bag/cream-ribbed-bag-raised-handle-front.jpeg",
+          "thumbnail": {"fit": "cover", "position": "50% 0%"},
           "width": 900,
           "height": 1600,
           "alt": "Cream bag held up by two handles of pale round beads."
@@ -210,6 +229,7 @@
         {
           "view": "Interior",
           "src": "https://ik.imagekit.io/haticehandmade/collections/cream-ribbed-bag/cream-ribbed-bag-interior.jpeg",
+          "thumbnail": {"fit": "cover", "position": "50% 35%"},
           "width": 900,
           "height": 1600,
           "alt": "Light lining and round fastening inside the cream bag."
